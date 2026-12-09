@@ -1,6 +1,6 @@
 const express = require('express');
 require('dotenv').config();
-const { rm } = require("node:fs/promises");
+const fs = require("node:fs/promises");
 
 const port = process.env.HELLO || 8000
 
@@ -17,7 +17,8 @@ app.get('/', (req, res) => {
 
 async function clearTemp() {
   try {
-    await rm(`./temp`, { recursive: true, force: true });
+    await fs.rm(`./temp`, { recursive: true, force: true });
+    await fs.mkdir(`temp`);
     console.log("temp files cleared UwU")
   } catch (error) {
     console.error("something is fuckd")
