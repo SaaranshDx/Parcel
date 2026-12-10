@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const saveFile = require("../utils/saveFile");
-const loadMetaFile = require("../utils/loadMetaFile")
+const loadFileMeta = require("../utils/loadFileMeta")
 
 router.get("/", (req, res) => {
   res.status(200).json({success: true, message: "this is a message from the files route this XIIV"})
@@ -25,7 +25,7 @@ router.post("/upload", upload.single("file"), async (req, res) => {
 router.get("/:id", async (req, res) => {
   try {
     const fileId = req.params.id;
-    const result = await loadMetaFile(fileId);
+    const result = await loadFileMeta(fileId);
     return res.status(200).json(result);
   } catch (error) {
     return res.status(500).json({success: false, message: "yeah i think we broke something"});
