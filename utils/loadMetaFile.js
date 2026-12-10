@@ -1,7 +1,7 @@
 const path = require('node:path');
 const fs = require('node:fs/promises');
 
-async function loadFile(fileId) {
+async function loadMetaFile(fileId) {
   try {
       const fileMetaPATH = path.join(__dirname, '..', 'upload', fileId, 'meta.json');
       const metaDataUnsafe = await fs.readFile(fileMetaPATH, 'utf8');
@@ -20,4 +20,4 @@ async function loadFile(fileId) {
 
 }
 
-module.exports = loadFile;
+module.exports = loadMetaFile;
