@@ -5,7 +5,7 @@ async function getFilePathFromId(fileId) {
   try {
     const fileMeta = await loadFileMeta(fileId);
 
-    if (!fileMeta?.success || !fileMeta.meta?.originalName) {
+    if (!fileMeta?.success || !fileMeta.meta?.fileName) {
       return null;
     }
 
@@ -14,10 +14,10 @@ async function getFilePathFromId(fileId) {
       '..',
       'upload',
       fileId,
-      fileMeta.meta.originalName
+      fileMeta.meta.fileName
     );
   } catch (error) {
-    console.error('Failed to resolve file path:', error);
+    console.error(error);
     return null;
   }
 }

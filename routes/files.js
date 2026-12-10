@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const saveFile = require("../utils/saveFile");
 const loadFileMeta = require("../utils/loadFileMeta")
+const getFilePathFromId = require("../utils/getFilePathFromId");
 
 router.get("/", (req, res) => {
   res.status(200).json({success: true, message: "this is a message from the files route this XIIV"})
@@ -36,11 +37,10 @@ router.get("/:id/contents", async (req, res) => {
   try {
     const fileId = req.params.id;
     const filePath = await getFilePathFromId(fileId);
-
     if (!filePath) {
       return res.status(404).json({
         success: false,
-        message: "File not found"
+        message: "File is not there to be found maybe it left? or something"
       });
     }
 
@@ -49,7 +49,7 @@ router.get("/:id/contents", async (req, res) => {
         console.error(error);
         res.status(500).json({
           success: false,
-          message: "Failed to retrieve file"
+          message: "the file ran away with the directory (failed to load the file)"
         });
       }
     });
