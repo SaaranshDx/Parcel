@@ -1,6 +1,7 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const mime = require("mime-types");
+const addFileToIndex = require('./addToIndex');
 
 async function saveMeta(fileId, metaData) {
   try {
@@ -40,6 +41,8 @@ async function saveMeta(fileId, metaData) {
       JSON.stringify(finalMeta, null, 2),
       "utf8"
     );
+    const indexed = await addFileToIndex(fileId);
+    if (!indexed) return false;
 
     return true;
   } catch (error) {
