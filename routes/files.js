@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const saveFile = require("../utils/saveFile");
+const loadFile = require("../utils/loadFile")
 
 router.get("/", (req, res) => {
   res.status(200).json({success: true, message: "this is a message from the files route this XIIV"})
@@ -20,5 +21,15 @@ router.post("/upload", upload.single("file"), async (req, res) => {
     return res.status(500).json({success: false, message: "an error occured while tryna save ur file"})
   }
 })
+
+router.get("/:id", async (req, res) => {
+  try {
+    const fileId = req.params.id;
+    const result = await loadFile(fileId);
+    return res.status(200).json(result);
+  } catch (error) {
+    return res.status(500).json({success: false, message: "yeah i think we broke something"});
+  }
+});
 
 module.exports = router;

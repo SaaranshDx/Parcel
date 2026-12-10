@@ -17,5 +17,5 @@ app.get('/', (req, res) => {
 
 app.listen(port, () => {
   console.log("serber stawrted")
-  clearTemp();
+  //clearTemp();
 });
