@@ -4,17 +4,14 @@ const uploadButton = $("#upload-submit");
 
 let selectedFiles = [];
 
-// Open file picker
 $("#upload-btn").on("click", () => {
     fileInput.trigger("click");
 });
 
-// Handle file selection
 fileInput.on("change", function () {
     handleFiles(this.files);
 });
 
-// Drag and drop
 dropArea.on("dragover", function (e) {
     e.preventDefault();
     dropArea.addClass("dragover");
@@ -32,7 +29,6 @@ dropArea.on("drop", function (e) {
     handleFiles(files);
 });
 
-// Display selected files
 function handleFiles(files) {
     selectedFiles = Array.from(files);
 
@@ -45,7 +41,6 @@ function handleFiles(files) {
     });
 }
 
-// Upload one file
 async function uploadFile(file) {
     const formData = new FormData();
     formData.append("file", file);
@@ -62,7 +57,6 @@ async function uploadFile(file) {
     return await response.json();
 }
 
-// Upload all selected files
 uploadButton.on("click", async function () {
     if (!selectedFiles.length) {
         alert("Select some files first!");
