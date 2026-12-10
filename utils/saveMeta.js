@@ -1,5 +1,6 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const mime = require("mime-types");
 
 async function saveMeta(fileId, metaData) {
   try {
@@ -14,14 +15,15 @@ async function saveMeta(fileId, metaData) {
       field => !Object.hasOwn(metaData, field)
     );
 
-    if (missing.length > 0) {
-      return false;
-    }
+    if (missing.length > 0) return false;
 
-    const metaStr = JSON.stringify({
+    const detectedMime = mime.lookup(metaData.originalName);
+
+    const finalMeta = {
       fileId,
-      ...metaData
-    });
+      ...metaData,
+      mimeType: detectedMime || metaData.mimeType
+    };
 
     const metaPath = path.join(
       __dirname,
@@ -32,11 +34,16 @@ async function saveMeta(fileId, metaData) {
     );
 
     await fs.mkdir(path.dirname(metaPath), { recursive: true });
-    await fs.writeFile(metaPath, metaStr, 'utf8');
+
+    await fs.writeFile(
+      metaPath,
+      JSON.stringify(finalMeta, null, 2),
+      "utf8"
+    );
 
     return true;
   } catch (error) {
-    console.log(error);
+    console.error(error);
     return false;
   }
 }
