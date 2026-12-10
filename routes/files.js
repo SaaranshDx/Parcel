@@ -16,7 +16,7 @@ router.post("/upload", upload.single("file"), async (req, res) => {
   }
   try {
     const result = await saveFile(req.file);
-    return res.status(401).json(result);
+    return res.status(201).json(result);
   } catch (error) {
     console.log(error);
     return res.status(500).json({success: false, message: "an error occured while tryna save ur file"})
