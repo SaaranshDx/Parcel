@@ -32,4 +32,35 @@ router.get("/:id", async (req, res) => {
   }
 });
 
+router.get("/:id/contents", async (req, res) => {
+  try {
+    const fileId = req.params.id;
+    const filePath = await getFilePathFromId(fileId);
+
+    if (!filePath) {
+      return res.status(404).json({
+        success: false,
+        message: "File not found"
+      });
+    }
+
+    return res.status(200).sendFile(filePath, (error) => {
+      if (error && !res.headersSent) {
+        console.error(error);
+        res.status(500).json({
+          success: false,
+          message: "Failed to retrieve file"
+        });
+      }
+    });
+
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      success: false,
+      message: "yeah something is fucked"
+    });
+  }
+});
+
 module.exports = router;
