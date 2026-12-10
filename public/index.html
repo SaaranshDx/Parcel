@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Parcel you files</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://code.jquery.com/jquery-4.0.0.min.js"></script>
   </head>
   <body>
       <header>
@@ -19,7 +20,17 @@
       </center>
       <br>
       <br>
+      <center>
+      <div id="drop-area">
+          <p style="font-size: 20px;">Drag and drop files here</p>
+          <p style="font-size: 20px;">or</p>
+          <button class="upload-btn "id="upload-btn">Choose files</button>
+          <input type="file" id="file-input" multiple hidden>
+      </div>
 
+      <div id="file-list"></div>
+      <br>
+      <button class="upload-btn" id="upload-submit">Upload!</button>      </center>
       <script src="index.js"></script>
   </body>
 </html>
