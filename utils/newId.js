@@ -5,7 +5,7 @@ const generateName = require("./randomName");
 const genToken = require("./genPrivateKey");
 const { addUserToIndex } = require("./addToIndex");
 
-async function registerNewUser() {
+async function registerNewUser({ ipAddress = null, region = null } = {}) {
     try {
         let name;
         let UserPath;
@@ -29,7 +29,9 @@ async function registerNewUser() {
 
         const userData = {
             id: name,
-            privateKey
+            privateKey,
+            ipAddress,
+            region
         };
 
         await fs.writeFile(
@@ -38,7 +40,10 @@ async function registerNewUser() {
             "utf8"
         );
 
-        const indexed = await addUserToIndex(name, privateKey);
+        const indexed = await addUserToIndex(name, privateKey, {
+            ipAddress,
+            region
+        });
         if (!indexed) {
             throw new Error("Failed to add user to index");
         }

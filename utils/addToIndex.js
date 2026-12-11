@@ -61,7 +61,7 @@ async function addFileToIndex(fileId, userName) {
   }
 }
 
-async function addUserToIndex(userId, privateKey) {
+async function addUserToIndex(userId, privateKey, metadata = {}) {
   try {
     const indexPath = path.join(__dirname, "..", "upload", "users.json");
     if (!userId || !privateKey) return false;
@@ -79,12 +79,16 @@ async function addUserToIndex(userId, privateKey) {
     }
     if (!Array.isArray(index.users)) index.users = [];
 
+    const userMetadata = {
+      ipAddress: metadata.ipAddress ?? null,
+      region: metadata.region ?? null
+    };
     const existingUser = index.users.find(user => user.id === userId);
     if (existingUser) {
-      if (existingUser.privateKey === privateKey) return true;
       existingUser.privateKey = privateKey;
+      Object.assign(existingUser, userMetadata);
     } else {
-      index.users.push({ id: userId, privateKey });
+      index.users.push({ id: userId, privateKey, ...userMetadata });
     }
 
     await fs.mkdir(path.dirname(indexPath), { recursive: true });

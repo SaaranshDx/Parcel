@@ -1,6 +1,7 @@
 const express = require("express");
 const registerNewUser = require("../utils/newId");
 const getNameFromPrivateKey = require("../utils/getNameFromPrivateKey");
+const getRegistrationInfo = require("../utils/getRegistrationInfo");
 const router = express.Router();
 
 router.get("/me", async (req, res) => {
@@ -42,7 +43,7 @@ router.get("/me", async (req, res) => {
 
 router.get("/new", async (req, res) => {
   try {
-    const f = await registerNewUser();
+    const f = await registerNewUser(getRegistrationInfo(req));
     console.log(f);
     return res.status(201).json(f);
   } catch (error) {
