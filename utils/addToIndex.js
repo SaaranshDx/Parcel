@@ -26,8 +26,16 @@ async function addFileToIndex(fileId, userName) {
 
     const existingFile = index.uploads.find(file => file.fileId === fileId);
     if (existingFile) {
+      let changed = false;
       if (!existingFile.owner) {
         existingFile.owner = userName;
+        changed = true;
+      }
+      if (existingFile.storagePath !== fileMetadata.storagePath) {
+        existingFile.storagePath = fileMetadata.storagePath;
+        changed = true;
+      }
+      if (changed) {
         await fs.writeFile(indexPath, JSON.stringify(index, null, 2), "utf8");
       }
       return true;
@@ -39,6 +47,7 @@ async function addFileToIndex(fileId, userName) {
       originalName: fileMetadata.fileName,
       size: fileMetadata.fileSize,
       mimeType: fileMetadata.mimeType,
+      storagePath: fileMetadata.storagePath,
       uploadedAt: new Date().toISOString()
     });
 

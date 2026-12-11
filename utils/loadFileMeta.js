@@ -36,6 +36,7 @@ async function loadFileMeta(fileId, owner) {
       fileName: metaDataUnsafeObj.originalName,
       fileSize: metaDataUnsafeObj.size,
       mimeType: metaDataUnsafeObj.mimeType,
+      storagePath: metaDataUnsafeObj.storagePath,
       owner: fileOwner
     };
 
