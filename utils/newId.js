@@ -38,7 +38,7 @@ async function registerNewUser() {
             "utf8"
         );
 
-        const indexed = await addUserToIndex(name);
+        const indexed = await addUserToIndex(name, privateKey);
         if (!indexed) {
             throw new Error("Failed to add user to index");
         }
