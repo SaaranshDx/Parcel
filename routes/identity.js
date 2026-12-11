@@ -1,6 +1,44 @@
 const express = require("express");
 const registerNewUser = require("../utils/newId");
+const getNameFromPrivateKey = require("../utils/getNameFromPrivateKey");
 const router = express.Router();
+
+router.get("/me", async (req, res) => {
+  const { privateKey } = req.query;
+
+  if (typeof privateKey !== "string" || !privateKey) {
+    return res.status(400).json({
+      success: false,
+      valid: false,
+      message: "privateKey is not there gng"
+    });
+  }
+
+  try {
+    const publicName = await getNameFromPrivateKey(privateKey);
+
+    if (!publicName) {
+      return res.status(401).json({
+        success: false,
+        valid: false,
+        message: "invalid privateKey bwi bwi :3"
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      valid: true,
+      publicName
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      success: false,
+      valid: false,
+      message: "FUCK I HAD ONE PURPOSE TO VALIDATE THE DAMN PUBLIC KEY"
+    });
+  }
+});
 
 router.get("/new", async (req, res) => {
   try {
