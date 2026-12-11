@@ -46,7 +46,7 @@ async function addFileToIndex(fileId) {
 
 async function addUserToIndex(userId) {
   try {
-    const indexPath = path.join(__dirname, "..", "users.json");
+    const indexPath = path.join(__dirname, "..", "upload", "users.json");
     if (!userId) return false;
 
     let index;
