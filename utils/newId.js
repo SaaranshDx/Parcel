@@ -3,6 +3,7 @@ const path = require("node:path");
 const fs = require("node:fs/promises");
 const generateName = require("./randomName");
 const genToken = require("./genPrivateKey");
+const { addUserToIndex } = require("./addToIndex");
 
 async function registerNewUser() {
     try {
@@ -36,6 +37,11 @@ async function registerNewUser() {
             JSON.stringify(userData, null, 2),
             "utf8"
         );
+
+        const indexed = await addUserToIndex(name);
+        if (!indexed) {
+            throw new Error("Failed to add user to index");
+        }
 
         return {
             success: true,
