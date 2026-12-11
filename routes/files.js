@@ -14,8 +14,12 @@ router.post("/upload", upload.single("file"), async (req, res) => {
   if (!req.file) {
     return res.status(400).json({success: false, message: "why are you burining my bandwidth if u dont want upload yourfiles go hit cloudflare they got plenty of it"})
   }
+  const privateKey = req.query.privateKey;
+  if (!privateKey) {
+    return res.status(400).json({success: false, message: "uhh u forgot ur keys sir!"})
+  }
   try {
-    const result = await saveFile(req.file);
+    const result = await saveFile(req.file, privateKey);
     return res.status(201).json(result);
   } catch (error) {
     console.log(error);

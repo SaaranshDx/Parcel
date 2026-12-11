@@ -5,7 +5,7 @@ async function getFilePathFromId(fileId) {
   try {
     const fileMeta = await loadFileMeta(fileId);
 
-    if (!fileMeta?.success || !fileMeta.meta?.fileName) {
+    if (!fileMeta?.success || !fileMeta.meta?.fileName || !fileMeta.meta?.owner) {
       return null;
     }
 
@@ -13,6 +13,7 @@ async function getFilePathFromId(fileId) {
       __dirname,
       '..',
       'upload',
+      fileMeta.meta.owner,
       fileId,
       fileMeta.meta.fileName
     );

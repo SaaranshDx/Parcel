@@ -2,12 +2,12 @@ const path = require("node:path");
 const fs = require("node:fs/promises");
 const loadFileMeta = require("./loadFileMeta");
 
-async function addFileToIndex(fileId) {
+async function addFileToIndex(fileId, userName) {
   try {
     const indexPath = path.join(__dirname, "..", "upload", "index.json");
-    if (!fileId) return false;
+    if (!fileId || !userName) return false;
 
-    const result = await loadFileMeta(fileId);
+    const result = await loadFileMeta(fileId, userName);
     const fileMetadata = result && result.success && result.meta;
     if (!fileMetadata || !fileMetadata.fileId) return false;
 
@@ -24,10 +24,18 @@ async function addFileToIndex(fileId) {
     }
     if (!Array.isArray(index.uploads)) index.uploads = [];
 
-    if (index.uploads.some(file => file.fileId === fileId)) return true;
+    const existingFile = index.uploads.find(file => file.fileId === fileId);
+    if (existingFile) {
+      if (!existingFile.owner) {
+        existingFile.owner = userName;
+        await fs.writeFile(indexPath, JSON.stringify(index, null, 2), "utf8");
+      }
+      return true;
+    }
 
     index.uploads.push({
       fileId: fileMetadata.fileId,
+      owner: userName,
       originalName: fileMetadata.fileName,
       size: fileMetadata.fileSize,
       mimeType: fileMetadata.mimeType,

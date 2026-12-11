@@ -2,8 +2,9 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const mime = require("mime-types");
 const addFileToIndex = require('./addToIndex');
+const getNameFromPrivateKey = require('./getNameFromPrivateKey.js')
 
-async function saveMeta(fileId, metaData) {
+async function saveMeta(fileId, metaData, privateKey) {
   try {
     const required = [
       "originalName",
@@ -26,10 +27,15 @@ async function saveMeta(fileId, metaData) {
       mimeType: detectedMime || metaData.mimeType
     };
 
+    const userName = await getNameFromPrivateKey(privateKey)
+    if (userName === null || !userName) {
+      return {success: false, message: "we couldnt validate your credential u borked buddy"}
+    }
     const metaPath = path.join(
       __dirname,
       "..",
       "upload",
+      userName,
       fileId,
       "meta.json"
     );
@@ -41,7 +47,7 @@ async function saveMeta(fileId, metaData) {
       JSON.stringify(finalMeta, null, 2),
       "utf8"
     );
-    const indexed = await addFileToIndex(fileId);
+    const indexed = await addFileToIndex(fileId, userName);
     if (!indexed) return false;
 
     return true;
