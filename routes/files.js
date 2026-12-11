@@ -10,6 +10,7 @@ router.get("/", (req, res) => {
 
 const upload = require("../middleware/upload");
 const getHistoryFromKey = require("../utils/getHistoryFromKey");
+const deleteFile = require("../utils/deleteFile");
 
 router.post("/upload", upload.single("file"), async (req, res) => {
   if (!req.file) {
@@ -27,6 +28,50 @@ router.post("/upload", upload.single("file"), async (req, res) => {
     return res.status(500).json({success: false, message: "an error occured while tryna save ur file"})
   }
 })
+
+router.delete("/delete", async (req, res) => {
+  const { privateKey, fileId } = req.query;
+
+  if (!privateKey || !fileId) {
+    return res.status(400).json({
+      success: false,
+      message: "i think ur missing ur key and the identification of the person u want to be sniped"
+    });
+  }
+
+  try {
+    const result = await deleteFile(fileId, privateKey);
+
+    if (result.reason === "invalid-id") {
+      return res.status(400).json({
+        success: false,
+        message: "the file id is fucked"
+      });
+    }
+
+    if (result.reason === "invalid-private-key") {
+      return res.status(401).json({
+        success: false,
+        message: "ur creds (privateKey) is cooked packit up bruh"
+      });
+    }
+
+    if (result.reason === "not-owner" || result.reason === "not-found") {
+      return res.status(404).json({
+        success: false,
+        message: "either you are trying to sabotage someone elese's upload or trying to deletea  thing which never existed"
+      });
+    }
+
+    return res.status(200).json(result);
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to delete file"
+    });
+  }
+});
 
 router.get("/history", async (req, res) => {
   try {
