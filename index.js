@@ -9,10 +9,11 @@ const app = express();
 // routes :3
 const filesRoutes = require('./routes/files');
 const identityRoutes = require('./routes/identity');
-
+const adminRoutes = require('./routes/admin');
 
 app.use('/files', filesRoutes);
 app.use('/identity', identityRoutes);
+app.use("/admin", adminRoutes);
 
 app.get('/', (req, res) => {
   return res.status(200).json({message: "huh u seem to be investigating our api", success: true})
