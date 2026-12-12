@@ -2,6 +2,7 @@ const path = require("node:path");
 const fs = require("node:fs/promises");
 
 const getNameFromPrivateKey = require("./getNameFromPrivateKey");
+const readUploadIndex = require("./readUploadIndex");
 
 async function getHistoryFromKey(privateKey) {
   try {
@@ -54,4 +55,15 @@ async function getHistoryFromKey(privateKey) {
   }
 }
 
-module.exports = getHistoryFromKey;
+async function getPlatformWideHistory(adminKey) {
+  try {
+    // just dump the fucking index of uploads
+    const h = await readUploadIndex();
+    return h
+  } catch (error) {
+    console.log(error)
+    return {success: false, message: "some issue occued tryna read ur hiswy", history: undefined}
+  }
+}
+
+module.exports = {getHistoryFromKey, getPlatformWideHistory}

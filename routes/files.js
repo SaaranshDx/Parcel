@@ -30,17 +30,17 @@ router.post("/upload", upload.single("file"), async (req, res) => {
 })
 
 router.delete("/delete", async (req, res) => {
-  const { privateKey, fileId } = req.query;
+  const { privateKey, fileId, adminKey } = req.query;
 
-  if (!privateKey || !fileId) {
+  if (!fileId || (!privateKey && !adminKey)) {
     return res.status(400).json({
       success: false,
-      message: "i think ur missing ur key and the identification of the person u want to be sniped"
+      message: "i think ur missing a key and the identification of the person u want to be sniped"
     });
   }
 
   try {
-    const result = await deleteFile(fileId, privateKey);
+    const result = await deleteFile(fileId, privateKey, adminKey);
 
     if (result.reason === "invalid-id") {
       return res.status(400).json({
@@ -53,6 +53,13 @@ router.delete("/delete", async (req, res) => {
       return res.status(401).json({
         success: false,
         message: "ur creds (privateKey) is cooked packit up bruh"
+      });
+    }
+
+    if (result.reason === "invalid-admin-key") {
+      return res.status(401).json({
+        success: false,
+        message: "ur creds (adminKey) is cooked packit up bruh"
       });
     }
 
