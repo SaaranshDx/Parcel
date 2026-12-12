@@ -88,7 +88,7 @@ async function addUserToIndex(userId, privateKey, metadata = {}) {
       existingUser.privateKey = privateKey;
       Object.assign(existingUser, userMetadata);
     } else {
-      index.users.push({ id: userId, privateKey, ...userMetadata });
+      index.users.push({ id: userId, privateKey, banned: false, ...userMetadata });
     }
 
     await fs.mkdir(path.dirname(indexPath), { recursive: true });

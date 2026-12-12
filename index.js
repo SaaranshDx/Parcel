@@ -6,6 +6,9 @@ const port = process.env.HELLO || 8000
 
 const app = express();
 
+app.use(express.json());
+app.use(require('./middleware/requestGuard'));
+
 // routes :3
 const filesRoutes = require('./routes/files');
 const identityRoutes = require('./routes/identity');

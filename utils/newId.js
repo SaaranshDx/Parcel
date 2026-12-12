@@ -30,6 +30,7 @@ async function registerNewUser({ ipAddress = null, region = null } = {}) {
         const userData = {
             id: name,
             privateKey,
+            banned: false,
             ipAddress,
             region
         };

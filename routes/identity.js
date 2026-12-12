@@ -1,7 +1,8 @@
 const express = require("express");
 const registerNewUser = require("../utils/newId");
-const getNameFromPrivateKey = require("../utils/getNameFromPrivateKey");
+
 const getRegistrationInfo = require("../utils/getRegistrationInfo");
+const { getUserByPrivateKey } = require("../utils/users");
 const router = express.Router();
 
 router.get("/me", async (req, res) => {
@@ -16,7 +17,8 @@ router.get("/me", async (req, res) => {
   }
 
   try {
-    const publicName = await getNameFromPrivateKey(privateKey);
+    const user = await getUserByPrivateKey(privateKey);
+    const publicName = user?.id;
 
     if (!publicName) {
       return res.status(401).json({
@@ -29,7 +31,8 @@ router.get("/me", async (req, res) => {
     return res.status(200).json({
       success: true,
       valid: true,
-      publicName
+      publicName,
+      banned: user.banned === true
     });
   } catch (error) {
     console.error(error);
