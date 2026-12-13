@@ -7,7 +7,7 @@ const {
 } = require("../utils/users");
 
 const BANNED_MESSAGE = "you have been banned something something ig";
-const BANNED_IP_MESSAGE = "uhh ur using the thing from a banned acc if u think this is an issue email us at help@mizucode.qzz.io with ur account details";
+const BANNED_IP_MESSAGE = "uhh ur using the ip from a banned acc if u think this is an issue email us at help@mizucode.qzz.io with ur account details";
 
 function reject(res, message) {
   return res.status(403).json({
