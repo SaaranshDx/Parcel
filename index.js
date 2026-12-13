@@ -1,12 +1,14 @@
 const express = require('express');
+const path = require('node:path');
 require('dotenv').config();
 const clearTemp = require('./utils/clearTemp');
 
-const port = process.env.HELLO || 8000
+const port = process.env.PORT || 8000
 
 const app = express();
 
 app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')));
 app.use(require('./middleware/requestGuard'));
 
 // routes :3

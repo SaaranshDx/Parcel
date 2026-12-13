@@ -3,44 +3,135 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Parcel you files</title>
+    <title>parcel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <link rel="stylesheet" href="styles.css">
-    <script src="https://code.jquery.com/jquery-4.0.0.min.js"></script>
   </head>
   <body>
-      <header>
-          <img src="assets/logo.png" alt="logo" style='margin: auto; display: block;'>
-      </header>
-      <br>
-      <br>
-      <center>
-      <h2>Uploads upto size 100mb are allowed</h2>
-      <h3>make sure to check the <a href="rules.html">rules</a> before uploading!</h3>
-      </center>
-      <br>
-      <br>
-      <center>
-      <div id="drop-area">
-          <p style="font-size: 20px;">Drag and drop files here</p>
-          <p style="font-size: 20px;">or</p>
-          <button class="upload-btn "id="upload-btn">Choose files</button>
-          <input type="file" id="file-input" multiple hidden>
-      </div>
+    <header class="topbar">
+      <a class="wordmark" href="/">parcel</a>
 
-      <div id="file-list"></div>
-      <br>
-      <button class="upload-btn" id="upload-submit">Upload!</button>
-      </center>
-      <br>
-      <br>
-      <center>
-          <div id="nav-footer">
-              <a href="/rules.html">Rules</a>
-              <a href="/faq.html">FAQ</a>
-              <a href="/privacy.html">Privacy</a>
+      <div class="topbar-actions">
+        <button class="theme-button" id="theme-button" type="button" aria-label="switch to dark mode" title="switch to dark mode">
+          <i id="theme-icon" class="fa-solid fa-sun" aria-hidden="true"></i>
+        </button>
+
+        <div class="account-wrap">
+        <button class="account-pill" id="account-button" type="button" aria-expanded="false">
+          <img id="avatar" alt="account avatar">
+          <span id="account-name">loading</span>
+          <i class="account-chevron fa-solid fa-chevron-down" aria-hidden="true"></i>
+        </button>
+
+        <section class="account-popover" id="account-popover" hidden>
+          <button class="sheet-close" id="close-account" type="button" aria-label="close account menu">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+          <span class="key-label">private key</span>
+          <div class="key-row">
+            <button class="key-reveal" id="key-reveal" type="button">
+              <strong id="private-key" class="is-blurred">loading</strong>
+            </button>
+            <button class="copy-button" id="copy-key" type="button" aria-label="copy private key" title="copy private key">
+              <i class="fa-solid fa-copy" aria-hidden="true"></i>
+            </button>
           </div>
-      </center>
-      <script src="index.js"></script>
+          <button class="logout-button" id="logout-button" type="button">
+            <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+            logout
+          </button>
+        </section>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-shell">
+      <nav class="tabs" aria-label="parcel sections">
+        <button class="tab is-active" data-tab="upload" type="button">upload</button>
+        <button class="tab" data-tab="history" type="button">history</button>
+      </nav>
+
+      <section class="tab-panel" id="upload-panel">
+        <div class="upload-card">
+          <h1>upload files</h1>
+          <div class="drop-area" id="drop-area">
+            <p>drop files here</p>
+            <span>or</span>
+            <button class="button button-dark" id="upload-btn" type="button">choose files</button>
+            <input type="file" id="file-input" multiple hidden>
+          </div>
+          <div class="file-list" id="file-list" aria-live="polite"></div>
+          <button class="button button-dark upload-submit" id="upload-submit" type="button" disabled>upload</button>
+          <p class="status" id="upload-status" role="status"></p>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="history-panel" hidden>
+        <div class="history-card">
+          <div class="section-heading">
+            <h1>history</h1>
+            <button class="button button-light" id="refresh-history" type="button">
+              <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+              refresh
+            </button>
+          </div>
+          <div class="history-list" id="history-list" aria-live="polite"></div>
+          <p class="empty-state" id="history-empty">no uploads yet.</p>
+        </div>
+      </section>
+    </main>
+
+    <section class="action-sheet auth-sheet" id="auth-sheet" hidden>
+      <div class="action-sheet-header">
+        <span>login</span>
+      </div>
+      <p>enter your private key to log in, or create a new account.</p>
+      <form id="login-form">
+        <label for="private-key-input">private key</label>
+        <div class="auth-input-row">
+          <input id="private-key-input" type="password" autocomplete="off" spellcheck="false" required>
+          <button class="icon-button" type="submit" aria-label="log in" title="log in">
+            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+          </button>
+        </div>
+      </form>
+      <button class="link-button" id="create-account-button" type="button">no key? just create an account</button>
+      <p class="status" id="auth-status" role="status"></p>
+    </section>
+
+    <section class="action-sheet backup-sheet" id="backup-sheet" hidden>
+      <div class="action-sheet-header">
+        <span id="backup-title">back up your key</span>
+      </div>
+      <p id="backup-message">save this private key now. if you lose it, your files cannot be recovered.</p>
+      <div class="backup-key-row">
+        <code id="backup-key"></code>
+        <button class="icon-button" id="copy-backup-key" type="button" aria-label="copy private key" title="copy private key">
+          <i class="fa-solid fa-copy" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="backup-actions">
+        <button class="button button-light" id="backup-cancel" type="button" hidden>cancel</button>
+        <button class="button button-dark" id="backup-confirm" type="button">i backed it up</button>
+      </div>
+    </section>
+
+    <section class="action-sheet confirm-sheet" id="delete-confirmation" hidden>
+      <div class="action-sheet-header">
+        <span id="confirm-title">delete file</span>
+        <button class="sheet-close" id="confirm-close" type="button" aria-label="close delete confirmation">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+      <p id="confirm-message">are you sure? this cannot be undone.</p>
+      <div class="confirm-actions">
+        <button class="button button-light" id="confirm-cancel" type="button">cancel</button>
+        <button class="button button-dark" id="confirm-action" type="button">delete</button>
+      </div>
+    </section>
+
+    <div class="popup-region" id="popup-region" aria-live="polite"></div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="index.js"></script>
   </body>
 </html>
