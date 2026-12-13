@@ -7,10 +7,6 @@ const clearTemp = require('./utils/clearTemp');
 const port = process.env.PORT || 8000
 
 const app = express();
-const tunnel = await Pigeon({
-    target: `http://localhost:${port}`,
-    silent: true
-});
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
@@ -30,6 +26,10 @@ app.get('/', (req, res) => {
 });
 
 app.listen(port, async () => {
+  const tunnel = await Pigeon({
+      target: `http://localhost:${port}`,
+      silent: true
+  });
   const connection = await tunnel.connect();
   console.log(connection.url);
   console.log("server started");
