@@ -1,0 +1,71 @@
+body {
+  max-width: 90em;
+  margin: 0 auto;
+  padding: 1em;
+  font-family: sans-serif;
+  line-height: 1.4;
+}
+
+main > section {
+  margin-block: 2em;
+}
+
+button {
+  margin-block: .25em;
+  padding: .4em .7em;
+}
+
+.table-wrapper {
+  margin-top: 1em;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: .5em;
+  border: 1px solid #999;
+  text-align: left;
+  vertical-align: top;
+}
+
+.actions {
+  white-space: nowrap;
+}
+
+.actions button {
+  margin-right: .4em;
+}
+
+.status-banned {
+  font-weight: bold;
+}
+
+#user-detail-content dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: .4em 1em;
+}
+
+#user-detail-content dt {
+  font-weight: bold;
+}
+
+#user-detail-content dd {
+  margin: 0;
+}
+
+pre {
+  max-width: 70em;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+[hidden] {
+  display: none !important;
+}

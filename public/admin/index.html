@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Parcel admin</title>
+    <link rel="stylesheet" href="/admin/styles.css">
+  </head>
+  <body>
+    <header>
+      <h1>Parcel admin</h1>
+      <button id="change-key" type="button">enter a different admin key</button>
+      <p id="auth-status" role="status"></p>
+    </header>
+
+    <main id="admin-content" hidden>
+      <section aria-labelledby="history-heading">
+        <h2 id="history-heading">Upload history</h2>
+        <button id="refresh-history" type="button">refresh history</button>
+        <p id="history-status" role="status"></p>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">file</th>
+                <th scope="col">uploaded by</th>
+                <th scope="col">uploaded</th>
+                <th scope="col">actions</th>
+              </tr>
+            </thead>
+            <tbody id="history-list"></tbody>
+          </table>
+        </div>
+        <p id="history-empty" hidden>no uploads found.</p>
+      </section>
+
+      <section aria-labelledby="users-heading">
+        <h2 id="users-heading">Users</h2>
+        <button id="refresh-users" type="button">refresh users</button>
+        <p id="users-status" role="status"></p>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">user</th>
+                <th scope="col">status</th>
+                <th scope="col">region</th>
+                <th scope="col">actions</th>
+              </tr>
+            </thead>
+            <tbody id="users-list"></tbody>
+          </table>
+        </div>
+        <p id="users-empty" hidden>no users found.</p>
+      </section>
+
+      <section id="user-detail" aria-labelledby="user-detail-heading" hidden>
+        <h2 id="user-detail-heading">User details</h2>
+        <div id="user-detail-content"></div>
+      </section>
+    </main>
+
+    <dialog id="metadata-dialog">
+      <form method="dialog">
+        <h2>File metadata</h2>
+        <pre id="metadata-content"></pre>
+        <button type="submit">close</button>
+      </form>
+    </dialog>
+
+    <script src="/admin/index.js"></script>
+  </body>
+</html>
