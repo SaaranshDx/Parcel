@@ -31,8 +31,7 @@ const uploadLimiter = createLimiter(10, 60 * 1000);
 const authLimiter = createLimiter(5, 60 * 1000);
 const deleteLimiter = createLimiter(20, 60 * 1000);
 
-app.use("/api", apiLimiter);
-app.use("/api/auth", authLimiter);
+app.use("/identity/new", authLimiter);
 app.use("/files/upload", uploadLimiter);
 app.use("/files/delete", deleteLimiter);
 
