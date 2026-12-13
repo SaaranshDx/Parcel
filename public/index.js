@@ -280,7 +280,32 @@ function showFilePopup(fileId, fileName, duration = 10000) {
       showPopup("could not copy url", 3000, "fa-solid fa-triangle-exclamation");
     }
   });
-  urlRow.append(url, copy);
+
+  const share = document.createElement("button");
+  share.className = "file-url-copy";
+  share.type = "button";
+  share.setAttribute("aria-label", "share file url");
+  share.setAttribute("title", "share file url");
+  share.innerHTML = '<i class="fa-solid fa-share-nodes" aria-hidden="true"></i>';
+  share.addEventListener("click", async () => {
+    if (typeof navigator.share !== "function") {
+      showPopup("sharing is not supported in this browser", 3000, "fa-solid fa-triangle-exclamation");
+      return;
+    }
+
+    try {
+      await navigator.share({
+        title: fileName,
+        url: fileUrl
+      });
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        showPopup("could not share file url", 3000, "fa-solid fa-triangle-exclamation");
+      }
+    }
+  });
+
+  urlRow.append(url, copy, share);
 
   let timeoutId;
   const dismiss = () => {
