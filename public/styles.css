@@ -808,6 +808,34 @@ h1 {
   color: #777;
 }
 
+.file-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+}
+
+.file-action {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  color: #777;
+  background: transparent;
+}
+
+.file-action:hover {
+  color: #151515;
+  background: #f3f3f1;
+}
+
+.file-action i {
+  font-size: 13px;
+}
+
 .file-icon {
   width: 24px;
   flex: 0 0 24px;
@@ -996,7 +1024,8 @@ body.dark .popup-close,
 body.dark .file-icon,
 body.dark .history-actions a,
 body.dark .delete-button,
-body.dark .history-copy {
+body.dark .history-copy,
+body.dark .file-action {
   color: #999;
 }
 
@@ -1025,6 +1054,7 @@ body.dark .drop-area.dragover,
 body.dark .history-actions a:hover,
 body.dark .delete-button:hover,
 body.dark .history-copy:hover,
+body.dark .file-action:hover,
 body.dark .sheet-close:hover,
 body.dark .popup-close:hover {
   background: #2a2a2a;

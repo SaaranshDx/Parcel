@@ -506,9 +506,55 @@ function createFileIcon(mimeType, fileName) {
   return icon;
 }
 
+function createFileAction(label, iconClass, onClick) {
+  const button = document.createElement("button");
+  button.className = "file-action";
+  button.type = "button";
+  button.setAttribute("aria-label", label);
+  button.setAttribute("title", label);
+  button.innerHTML = `<i class="fa-solid ${iconClass}" aria-hidden="true"></i>`;
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+function renameSelectedFile(index) {
+  const file = selectedFiles[index];
+  if (!file) return;
+
+  const nextName = window.prompt("rename file", file.name);
+  if (nextName === null) return;
+
+  const trimmedName = nextName.trim();
+  if (!trimmedName || trimmedName === "." || trimmedName === ".." || /[\\\\/]/.test(trimmedName)) {
+    showPopup("enter a valid file name", 3000, "fa-solid fa-triangle-exclamation");
+    return;
+  }
+
+  try {
+    selectedFiles[index] = new File([file], trimmedName, {
+      type: file.type,
+      lastModified: file.lastModified
+    });
+    renderSelectedFiles();
+  } catch (error) {
+    showPopup("could not rename file", 3000, "fa-solid fa-triangle-exclamation");
+  }
+}
+
+function removeSelectedFile(index) {
+  if (!selectedFiles[index]) return;
+
+  selectedFiles.splice(index, 1);
+  fileInput.value = "";
+  renderSelectedFiles();
+  uploadStatus.textContent = selectedFiles.length
+    ? `${selectedFiles.length} file(s) ready`
+    : "";
+}
+
 function renderSelectedFiles() {
   fileList.replaceChildren();
-  selectedFiles.forEach((file) => {
+  selectedFiles.forEach((file, index) => {
     const item = document.createElement("div");
     item.className = "file-item";
     const name = document.createElement("div");
@@ -519,7 +565,13 @@ function renderSelectedFiles() {
     name.append(label);
     const size = document.createElement("span");
     size.textContent = formatBytes(file.size);
-    item.append(name, size);
+    const actions = document.createElement("div");
+    actions.className = "file-actions";
+    actions.append(
+      createFileAction("rename file", "fa-pen", () => renameSelectedFile(index)),
+      createFileAction("remove file", "fa-trash", () => removeSelectedFile(index))
+    );
+    item.append(name, size, actions);
     fileList.append(item);
   });
   uploadButton.disabled = selectedFiles.length === 0;
