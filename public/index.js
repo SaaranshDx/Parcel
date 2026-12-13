@@ -39,6 +39,7 @@ const historyEmpty = document.querySelector("#history-empty");
 const MAX_UPLOAD_SIZE = 500 * 1024 * 1024;
 let privateKey = "";
 let selectedFiles = [];
+let selectedFolder = false;
 let authenticationResolve = null;
 let authenticationPromise = null;
 let backupResolve = null;
@@ -545,10 +546,11 @@ function removeSelectedFile(index) {
   if (!selectedFiles[index]) return;
 
   selectedFiles.splice(index, 1);
+  if (selectedFiles.length === 0) selectedFolder = false;
   fileInput.value = "";
   renderSelectedFiles();
   uploadStatus.textContent = selectedFiles.length
-    ? `${selectedFiles.length} file(s) ready`
+    ? `${selectedFiles.length} file(s) ready${selectedFolder ? " · folder will be zipped" : ""}`
     : "";
 }
 
@@ -580,9 +582,12 @@ function renderSelectedFiles() {
 function handleFiles(files) {
   const incomingFiles = Array.from(files);
   const oversizedFiles = incomingFiles.filter((file) => file.size > MAX_UPLOAD_SIZE);
+  selectedFolder = incomingFiles.some((file) => Boolean(file.webkitRelativePath));
   selectedFiles = incomingFiles.filter((file) => file.size <= MAX_UPLOAD_SIZE);
   renderSelectedFiles();
-  uploadStatus.textContent = selectedFiles.length ? `${selectedFiles.length} file(s) ready` : "";
+  uploadStatus.textContent = selectedFiles.length
+    ? `${selectedFiles.length} file(s) ready${selectedFolder ? " · folder will be zipped" : ""}`
+    : "";
 
   if (oversizedFiles.length) {
     const message = oversizedFiles.length === 1
@@ -638,7 +643,11 @@ async function zipFiles(files) {
     throw new Error("the zipped upload is too large (100 mb max)");
   }
 
-  const zipName = `${files.map(file => file.name).join(",")}.zip`;
+  const folderPath = files.find(file => file.webkitRelativePath)?.webkitRelativePath;
+  const folderName = folderPath?.split("/")[0];
+  const zipName = folderName
+    ? `${folderName}.zip`
+    : `${files.map(file => file.name).join(",")}.zip`;
 
   return new File([blob], zipName, { type: "application/zip" });
 }
@@ -662,7 +671,7 @@ uploadButton.addEventListener("click", async () => {
   const uploadedFiles = [];
   let filesToUpload = selectedFiles;
 
-  if (selectedFiles.length > 1) {
+  if (selectedFolder || selectedFiles.length > 1) {
     uploadStatus.textContent = `zipping ${selectedFiles.length} files`;
     try {
       filesToUpload = [await zipFiles(selectedFiles)];
@@ -689,6 +698,7 @@ uploadButton.addEventListener("click", async () => {
   }
 
   selectedFiles = [];
+  selectedFolder = false;
   fileInput.value = "";
   renderSelectedFiles();
   uploadStatus.textContent = failed ? `${uploaded} uploaded, ${failed} failed` : `${uploaded} uploaded`;
