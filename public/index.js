@@ -36,7 +36,7 @@ const uploadStatus = document.querySelector("#upload-status");
 const historyList = document.querySelector("#history-list");
 const historyEmpty = document.querySelector("#history-empty");
 
-const MAX_UPLOAD_SIZE = 100 * 1024 * 1024;
+const MAX_UPLOAD_SIZE = 500 * 1024 * 1024;
 let privateKey = "";
 let selectedFiles = [];
 let authenticationResolve = null;
@@ -561,7 +561,9 @@ async function zipFiles(files) {
     throw new Error("the zipped upload is too large (100 mb max)");
   }
 
-  return new File([blob], "parcel-upload.zip", { type: "application/zip" });
+  const zipName = `${files.map(file => file.name).join(",")}.zip`;
+
+  return new File([blob], zipName, { type: "application/zip" });
 }
 
 async function uploadFile(file) {

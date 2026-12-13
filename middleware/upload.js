@@ -14,7 +14,7 @@ const storage = multer.diskStorage({
 
 const upload = multer({
   storage: storage,
-  limits: { fileSize: 100 * 1024 * 1024 } //100 mb limit what u wnt to upload your fucking node_modules to a fucking cdn
+  limits: { fileSize: 500 * 1024 * 1024 } //100 mb limit what u wnt to upload your fucking node_modules to a fucking cdn
 });
 
 module.exports = upload;
