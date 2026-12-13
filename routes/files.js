@@ -9,7 +9,7 @@ router.get("/", (req, res) => {
 });
 
 const upload = require("../middleware/upload");
-const getHistoryFromKey = require("../utils/getHistoryFromKey");
+const {getHistoryFromKey, getPlatformWideHistory} = require("../utils/getHistoryFromKey");
 const deleteFile = require("../utils/deleteFile");
 
 router.post("/upload", upload.single("file"), async (req, res) => {
