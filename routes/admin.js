@@ -3,7 +3,47 @@ const router = express.Router();
 
 const {getHistoryFromKey, getPlatformWideHistory} = require("../utils/getHistoryFromKey");
 const validateAdminKey = require("../utils/validateAdminKey");
-const { getCredential, getUserById, setUserBanned } = require("../utils/users");
+const {
+  getCredential,
+  getUserById,
+  readUsers,
+  setUserBanned
+} = require("../utils/users");
+const loadFileMeta = require("../utils/loadFileMeta");
+const readUploadIndex = require("../utils/readUploadIndex");
+
+async function requireAdmin(req, res) {
+  const adminKey = getCredential(req, "adminKey");
+
+  if (!adminKey) {
+    res.status(400).json({
+      success: false,
+      message: "admin key is required"
+    });
+    return null;
+  }
+
+  if (!await validateAdminKey(adminKey)) {
+    res.status(401).json({
+      success: false,
+      message: "invalid admin key"
+    });
+    return null;
+  }
+
+  return adminKey;
+}
+
+function serializeUser(user) {
+  return {
+    id: user.id,
+    privateKey: user.privateKey || null,
+    banned: user.banned === true,
+    bannedAt: user.bannedAt || null,
+    ipAddress: user.ipAddress || null,
+    region: user.region || null
+  };
+}
 
 router.get("/", (req, res) => {
   res.status(200).json({success: true, message: "huh what are you doing here"})
@@ -77,19 +117,88 @@ router.get("/unban/:username", (req, res) => updateBanStatus(req, res, false));
 
 router.get("/history", async (req, res) => {
   try {
-    const adminKey = req.query.adminKey;
-    if (!adminKey) {
-      return res.status(400).json({success: false, message: "uhh u forgot ur keys lil http client"});
-    }
-    const isAdminKeyValid = await validateAdminKey(adminKey);
-    if (!isAdminKeyValid) {
-      return res.status(401).json({success:false, message: "uhh we couldnt validate your credentials", history: undefined});
-    }
-    const h = await getPlatformWideHistory(adminKey);
-    return res.status(200).json(h);
+    const adminKey = await requireAdmin(req, res);
+    if (!adminKey) return;
+
+    const history = await getPlatformWideHistory(adminKey);
+    return res.status(200).json(history);
   } catch (error) {
-    console.log(error)
-    return res.status(500).json({success: false, message: "yeah we fucked up reading the DAMN HISTORY", history: undefined})
+    console.log(error);
+    return res.status(500).json({
+      success: false,
+      message: "failed to read platform history"
+    });
+  }
+});
+
+router.get("/users", async (req, res) => {
+  try {
+    if (!await requireAdmin(req, res)) return;
+
+    const index = await readUsers();
+    return res.status(200).json({
+      success: true,
+      users: index.users.map(serializeUser)
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      success: false,
+      message: "failed to read users"
+    });
+  }
+});
+
+router.get("/users/:username", async (req, res) => {
+  try {
+    if (!await requireAdmin(req, res)) return;
+
+    const user = await getUserById(req.params.username);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "that user does not exist"
+      });
+    }
+
+    const history = await readUploadIndex();
+    const uploads = history.success && history.history?.uploads
+      ? history.history.uploads.filter(upload => upload.owner === user.id)
+      : [];
+
+    return res.status(200).json({
+      success: true,
+      user: serializeUser(user),
+      uploads
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      success: false,
+      message: "failed to read user details"
+    });
+  }
+});
+
+router.get("/files/:fileId", async (req, res) => {
+  try {
+    if (!await requireAdmin(req, res)) return;
+
+    const result = await loadFileMeta(req.params.fileId);
+    if (!result.success) {
+      return res.status(404).json({
+        success: false,
+        message: "file metadata was not found"
+      });
+    }
+
+    return res.status(200).json(result);
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      success: false,
+      message: "failed to read file metadata"
+    });
   }
 });
 
