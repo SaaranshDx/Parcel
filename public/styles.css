@@ -834,6 +834,8 @@ h1 {
   display: grid;
   min-height: 0;
   flex: 1;
+  align-content: start;
+  grid-auto-rows: max-content;
   gap: 8px;
   overflow-y: auto;
 }
