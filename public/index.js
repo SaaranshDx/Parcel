@@ -741,6 +741,15 @@ function renderHistory(uploads) {
     const actions = document.createElement("div");
     actions.className = "history-actions";
     const fileUrl = new URL(`/files/${encodeURIComponent(upload.fileId)}/contents`, window.location.origin).href;
+    const view = document.createElement("a");
+    view.href = fileUrl;
+    view.className = "history-view";
+    view.target = "_blank";
+    view.rel = "noopener noreferrer";
+    view.setAttribute("aria-label", "view file");
+    view.setAttribute("title", "view file");
+    view.innerHTML = '<i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>';
+
     const download = document.createElement("a");
     download.href = fileUrl;
     download.className = "history-download";
@@ -777,7 +786,7 @@ function renderHistory(uploads) {
     remove.setAttribute("title", "delete file");
     remove.innerHTML = '<i class="fa-solid fa-trash" aria-hidden="true"></i>';
     remove.addEventListener("click", () => deleteUpload(upload.fileId, upload.originalName || upload.fileId));
-    actions.append(download, copy, remove);
+    actions.append(view, download, copy, remove);
 
     item.append(details, actions);
     historyList.append(item);
