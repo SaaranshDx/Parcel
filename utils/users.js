@@ -1,5 +1,8 @@
 const path = require("node:path");
 const fs = require("node:fs/promises");
+const bcrypt = require('bcrypt');
+
+const hashPrivateKey = require("./hashPrivateKeys");
 
 const usersPath = path.join(__dirname, "..", "upload", "users.json");
 
@@ -28,11 +31,32 @@ async function writeUsers(index) {
   await fs.writeFile(usersPath, JSON.stringify(index, null, 2), "utf8");
 }
 
-async function getUserByPrivateKey(privateKey) {
-  if (typeof privateKey !== "string" || !privateKey) return null;
+async function getUserByPrivateKey(privateKeyPlain) {
+  try {
+    const index = await readUsers();
 
-  const index = await readUsers();
-  return index.users.find(user => user?.privateKey === privateKey) || null;
+    for (const user of index.users) {
+      const storedKey = user?.privateKey;
+
+      if (typeof storedKey !== "string") continue;
+
+      if (storedKey.startsWith("$2")) {
+        if (await bcrypt.compare(privateKeyPlain, storedKey)) {
+          return user;
+        }
+      }
+
+      // so we dont kill the old users
+      else if (storedKey === privateKeyPlain) {
+        return user;
+      }
+    }
+
+    return null;
+  } catch (error) {
+    console.error(error);
+    throw error;
+  }
 }
 
 async function getUserById(userId) {

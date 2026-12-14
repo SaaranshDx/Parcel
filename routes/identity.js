@@ -19,7 +19,7 @@ router.get("/me", async (req, res) => {
   try {
     const user = await getUserByPrivateKey(privateKey);
     const publicName = user?.id;
-
+    console.log(publicName);
     if (!publicName) {
       return res.status(401).json({
         success: false,

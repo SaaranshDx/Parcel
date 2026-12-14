@@ -49,12 +49,6 @@ app.get('/', (req, res) => {
 });
 
 app.listen(port, async () => {
-  const tunnel = await Pigeon({
-      target: `http://localhost:${port}`,
-      silent: true
-  });
-  const connection = await tunnel.connect();
-  console.log(connection.url);
   console.log("server started");
   clearTemp();
 });

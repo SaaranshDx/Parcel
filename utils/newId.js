@@ -4,6 +4,7 @@ const fs = require("node:fs/promises");
 const generateName = require("./randomName");
 const genToken = require("./genPrivateKey");
 const { addUserToIndex } = require("./addToIndex");
+const hashPrivateKey = require("./hashPrivateKeys");
 
 async function registerNewUser({ ipAddress = null, region = null } = {}) {
     try {
@@ -23,12 +24,14 @@ async function registerNewUser({ ipAddress = null, region = null } = {}) {
         }
 
         const UserMetaPath = path.join(UserPath, "meta.json");
-        const privateKey = genToken();
+        const privateKeyPlain = genToken();
+        const privateKey = await hashPrivateKey(privateKeyPlain);
 
         await fs.mkdir(UserPath, { recursive: false });
 
         const userData = {
             id: name,
+            // we save it hashed now :3
             privateKey,
             banned: false,
             ipAddress,
@@ -52,7 +55,7 @@ async function registerNewUser({ ipAddress = null, region = null } = {}) {
         return {
             success: true,
             message: "registered yay",
-            privateKey,
+            privateKey: privateKeyPlain,
             publicName: name
         };
 
