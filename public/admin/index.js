@@ -13,6 +13,10 @@ const userDetail = document.querySelector("#user-detail");
 const userDetailContent = document.querySelector("#user-detail-content");
 const metadataDialog = document.querySelector("#metadata-dialog");
 const metadataContent = document.querySelector("#metadata-content");
+const privateKeyDialog = document.querySelector("#private-key-dialog");
+const privateKeyContent = document.querySelector("#private-key-content");
+const copyPrivateKeyButton = document.querySelector("#copy-private-key");
+let revealedPrivateKey = "";
 
 function setStatus(element, message) {
   element.textContent = message || "";
@@ -141,11 +145,14 @@ function renderUsers(users) {
     regionCell.textContent = user.region || "unknown";
 
     const actions = makeActionCell();
-    actions.append(makeButton("view", () => showUser(user.id)));
-    actions.append(makeButton(
-      user.banned ? "unban" : "ban",
-      () => updateBanStatus(user.id, !user.banned)
-    ));
+    actions.append(
+      makeButton("view", () => showUser(user.id)),
+      makeButton("rotate private key", () => rotateUserKey(user.id)),
+      makeButton(
+        user.banned ? "unban" : "ban",
+        () => updateBanStatus(user.id, !user.banned)
+      )
+    );
 
     row.append(nameCell, statusCell, regionCell, actions);
     usersList.append(row);
@@ -170,16 +177,18 @@ function renderUserDetail(result) {
 
   const fields = document.createElement("dl");
   addDetailField(fields, "status", user.banned ? "banned" : "active");
-  addDetailField(fields, "private key(hashed if starts from $2)", user.privateKey);
   addDetailField(fields, "IP address", user.ipAddress);
   addDetailField(fields, "region", user.region);
   addDetailField(fields, "banned at", user.bannedAt && formatDate(user.bannedAt));
   userDetailContent.append(fields);
 
-  userDetailContent.append(makeButton(
-    user.banned ? "unban user" : "ban user",
-    () => updateBanStatus(user.id, !user.banned)
-  ));
+  userDetailContent.append(
+    makeButton("rotate private key", () => rotateUserKey(user.id)),
+    makeButton(
+      user.banned ? "unban user" : "ban user",
+      () => updateBanStatus(user.id, !user.banned)
+    )
+  );
 
   const uploadsHeading = document.createElement("h3");
   uploadsHeading.textContent = "User uploads";
@@ -295,6 +304,32 @@ async function updateBanStatus(userId, banned) {
   }
 }
 
+async function rotateUserKey(userId) {
+  if (!userId || !window.confirm(`Rotate ${userId}'s private key? The current key will stop working.`)) return;
+
+  try {
+    const result = await apiFetch(`/admin/users/${encodeURIComponent(userId)}/rotate-key`, {
+      method: "POST"
+    });
+
+    if (typeof result.privateKey !== "string" || !result.privateKey) {
+      throw new Error("the server did not return the new private key");
+    }
+
+    revealedPrivateKey = result.privateKey;
+    privateKeyContent.textContent = revealedPrivateKey;
+    if (typeof privateKeyDialog.showModal === "function") {
+      privateKeyDialog.showModal();
+    } else {
+      privateKeyDialog.setAttribute("open", "");
+    }
+    setStatus(usersStatus, "private key rotated");
+    await loadUsers();
+  } catch (error) {
+    setStatus(usersStatus, error.message);
+  }
+}
+
 async function authenticate() {
   adminKey = window.prompt("Enter the admin key:");
   if (!adminKey) {
@@ -325,5 +360,19 @@ async function authenticate() {
 document.querySelector("#refresh-history").addEventListener("click", loadHistory);
 document.querySelector("#refresh-users").addEventListener("click", loadUsers);
 document.querySelector("#change-key").addEventListener("click", authenticate);
+copyPrivateKeyButton.addEventListener("click", async () => {
+  if (!revealedPrivateKey) return;
+
+  try {
+    await navigator.clipboard.writeText(revealedPrivateKey);
+    setStatus(authStatus, "private key copied");
+  } catch {
+    setStatus(authStatus, "could not copy the private key");
+  }
+});
+privateKeyDialog.addEventListener("close", () => {
+  revealedPrivateKey = "";
+  privateKeyContent.textContent = "";
+});
 
 authenticate();

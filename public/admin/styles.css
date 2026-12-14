@@ -66,6 +66,14 @@ pre {
   overflow-wrap: anywhere;
 }
 
+.private-key-content {
+  display: block;
+  margin-block: 1em;
+  padding: .75em;
+  overflow-wrap: anywhere;
+  border: 1px solid #999;
+}
+
 [hidden] {
   display: none !important;
 }

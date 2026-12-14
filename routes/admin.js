@@ -3,6 +3,7 @@ const router = express.Router();
 
 const {getHistoryFromKey, getPlatformWideHistory} = require("../utils/getHistoryFromKey");
 const validateAdminKey = require("../utils/validateAdminKey");
+const rotatePrivateKey = require("../utils/rotatePrivateKey");
 const {
   getCredential,
   getUserById,
@@ -37,7 +38,6 @@ async function requireAdmin(req, res) {
 function serializeUser(user) {
   return {
     id: user.id,
-    privateKey: user.privateKey || null,
     banned: user.banned === true,
     bannedAt: user.bannedAt || null,
     ipAddress: user.ipAddress || null,
@@ -176,6 +176,33 @@ router.get("/users/:username", async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "failed to read user details"
+    });
+  }
+});
+
+router.post("/users/:username/rotate-key", async (req, res) => {
+  try {
+    if (!await requireAdmin(req, res)) return;
+
+    const result = await rotatePrivateKey(req.params.username);
+    if (!result) {
+      return res.status(404).json({
+        success: false,
+        message: "that user does not exist"
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "private key rotated; save this key because it will not be shown again",
+      username: result.user.id,
+      privateKey: result.privateKey
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      success: false,
+      message: "failed to rotate the user's private key"
     });
   }
 });

@@ -105,6 +105,7 @@ function getCredential(req, name) {
 module.exports = {
   normalizeIp,
   readUsers,
+  writeUsers,
   getUserByPrivateKey,
   getUserById,
   setUserBanned,

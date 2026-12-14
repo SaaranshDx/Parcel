@@ -68,6 +68,21 @@
       </form>
     </dialog>
 
+    <dialog id="private-key-dialog" aria-labelledby="private-key-heading">
+      <form method="dialog">
+        <h2 id="private-key-heading">New private key</h2>
+        <p>
+          This key is shown once. Give it to the user now and save it securely;
+          it cannot be recovered after this dialog is closed.
+        </p>
+        <code id="private-key-content" class="private-key-content"></code>
+        <div>
+          <button id="copy-private-key" type="button">copy key</button>
+          <button type="submit">close</button>
+        </div>
+      </form>
+    </dialog>
+
     <script src="/admin/index.js"></script>
   </body>
 </html>
