@@ -170,7 +170,7 @@ function renderUserDetail(result) {
 
   const fields = document.createElement("dl");
   addDetailField(fields, "status", user.banned ? "banned" : "active");
-  addDetailField(fields, "private key", user.privateKey);
+  addDetailField(fields, "private key(hashed if starts from $2)", user.privateKey);
   addDetailField(fields, "IP address", user.ipAddress);
   addDetailField(fields, "region", user.region);
   addDetailField(fields, "banned at", user.bannedAt && formatDate(user.bannedAt));
