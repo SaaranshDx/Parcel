@@ -781,23 +781,23 @@ button:disabled {
 
 .page-shell {
   display: flex;
-  width: 100%;
+  width: min(1200px, calc(100% - 40px));
   min-height: 0;
   flex: 1;
   flex-direction: column;
-  margin: 28px 0 24px;
-  padding: 0 32px;
+  margin: 28px auto 24px;
 }
 
 .drop-overlay {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 20;
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(21, 21, 21, .72);
-  backdrop-filter: blur(4px);
+  border: 2px dashed rgba(255, 255, 255, .78);
+  border-radius: inherit;
+  background: rgba(21, 21, 21, .68);
   pointer-events: none;
 }
 
@@ -807,15 +807,10 @@ button:disabled {
 
 .drop-overlay-content {
   display: flex;
-  width: min(440px, 100%);
-  min-height: 220px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 32px;
-  border: 2px dashed rgba(255, 255, 255, .75);
-  border-radius: 16px;
   color: #fff;
   text-align: center;
 }
@@ -897,6 +892,12 @@ button:disabled {
   display: flex;
   min-height: 0;
   flex-direction: column;
+}
+
+.upload-card {
+  width: min(720px, 100%);
+  margin-inline: auto;
+  position: relative;
 }
 
 .history-card {

@@ -86,6 +86,13 @@
       <section class="tab-panel" id="upload-panel">
         <div class="upload-card">
           <h1>upload files</h1>
+          <div class="drop-overlay" id="drop-overlay" hidden aria-hidden="true">
+            <div class="drop-overlay-content">
+              <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+              <strong>drop files to upload</strong>
+              <span>release to upload</span>
+            </div>
+          </div>
           <div class="drop-area" id="drop-area">
             <p>drop files here</p>
             <span>or</span>
@@ -186,13 +193,6 @@
       </div>
     </section>
 
-    <div class="drop-overlay" id="drop-overlay" hidden aria-hidden="true">
-      <div class="drop-overlay-content">
-        <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
-        <strong>drop files to upload</strong>
-        <span>release anywhere on the screen</span>
-      </div>
-    </div>
     <div class="popup-region" id="popup-region" aria-live="polite"></div>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <script src="index.js"></script>
