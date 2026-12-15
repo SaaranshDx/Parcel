@@ -2,13 +2,13 @@ const avatarSource = "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fw
 
 const profilePictures = [
   { id: "default", url: avatarSource },
-  { id: "lockedin", url: "https://parcel.ghostdrop.qzz.io/files/myhcztpqdlq/contents" },
   { id: "purple-thumb", url: "https://api.dicebear.com/9.x/thumbs/svg?seed=parcel-purple" },
   { id: "keyboard-cat", url: "https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif" },
   { id: "im-so-in-love-with-you", url: "https://cdn.betterlyrics.org/avatars/im-so-in-love-with-you.webp"},
   {id: "cat-trauma", url: "https://cdn.betterlyrics.org/avatars/traumatic-cat.webp"},
   { id: "oia-uia-cat", url: "https://cdn.betterlyrics.org/avatars/oia-uia-cat.webp"},
   { id: "cat-mugshot", url: "https://cdn.betterlyrics.org/avatars/cat-mugshot.webp"},
+  { id: "lockedin", url: "https://parcel.ghostdrop.qzz.io/files/myhcztpqdlq/contents" },
   { id: "fade-away", url: "https://cdn.betterlyrics.org/avatars/fades-away-oooooo.webp"},
   {id: "nayan-cat", url: "https://cdn.betterlyrics.org/avatars/nyan-cat.webp"},
   { id: "judelow", url: "https://parcel.ghostdrop.qzz.io/files/zm8czfzgt7m/contents"},
