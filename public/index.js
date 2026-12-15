@@ -20,6 +20,7 @@ const accountName = document.querySelector("#account-name");
 const themeButton = document.querySelector("#theme-button");
 const themeIcon = document.querySelector("#theme-icon");
 const logoutButton = document.querySelector("#logout-button");
+const changePfpButton = document.querySelector("#change-pfp-button");
 const rotateKeyButton = document.querySelector("#rotate-key-button");
 const pfpPicker = document.querySelector("#pfp-picker");
 const closePfpPickerButton = document.querySelector("#close-pfp-picker");
@@ -426,6 +427,14 @@ accountButton.addEventListener("click", () => {
 });
 
 document.querySelector("#close-account").addEventListener("click", closeAccount);
+changePfpButton.addEventListener("click", () => {
+  if (!privateKey) {
+    closeAccount();
+    requestAuthentication();
+    return;
+  }
+  openPfpPicker();
+});
 avatar.addEventListener("click", (event) => {
   event.stopPropagation();
   if (!privateKey) {
