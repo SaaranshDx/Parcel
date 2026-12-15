@@ -1,16 +1,46 @@
+
 const path = require('node:path');
-const { getFolderSizeBin } = require('go-get-folder-size');
+const fs = require('node:fs').promises;
+
+async function getFolderSize(directory) {
+  let totalBytes = 0;
+
+  const entries = await fs.readdir(directory, {
+    withFileTypes: true
+  });
+
+  for (const entry of entries) {
+    const fullPath = path.join(directory, entry.name);
+
+    if (entry.isDirectory()) {
+      totalBytes += await getFolderSize(fullPath);
+    } else if (entry.isFile()) {
+      const stats = await fs.stat(fullPath);
+      totalBytes += stats.size;
+    }
+  }
+
+  return totalBytes;
+}
 
 async function getStorageUsage(userId) {
+  const uploadPath = path.join(
+    __dirname,
+    '..',
+    'upload',
+    userId
+  );
+
   try {
-    const uploadPath = path.join(__dirname, '..', 'upload', userId);
-    //jst return the bytesss
-    const sizeBytes = await getFolderSizeBin(uploadPath, false, { loose: true });
-    return sizeBytes
+    return await getFolderSize(uploadPath);
   } catch (error) {
-    console.log(error)
-    return 0
+    if (error.code === 'ENOENT') {
+      return 0;
+    }
+
+    console.error('Storage usage calculation failed:', error);
+    throw error;
   }
 }
 
-module.exports = getStorageUsage
+module.exports = getStorageUsage;
