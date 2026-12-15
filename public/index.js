@@ -60,7 +60,8 @@ function applyTheme(isDark) {
   themeButton.setAttribute("title", label);
 }
 
-applyTheme(localStorage.getItem("parcelTheme") === "dark");
+const savedTheme = localStorage.getItem("parcelTheme");
+applyTheme(savedTheme ? savedTheme === "dark" : true);
 themeButton.addEventListener("click", () => {
   const isDark = !document.body.classList.contains("dark");
   applyTheme(isDark);
