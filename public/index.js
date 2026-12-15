@@ -11,8 +11,8 @@ const profilePictures = [
   { id: "cat-mugshot", url: "https://cdn.betterlyrics.org/avatars/cat-mugshot.webp"},
   { id: "fade-away", url: "https://cdn.betterlyrics.org/avatars/fades-away-oooooo.webp"},
   {id: "nayan-cat", url: "https://cdn.betterlyrics.org/avatars/nyan-cat.webp"},
-  { id: "judelow", url: "https://parcel.ghostdrop.qzz.io/files/tl3lm3hg6h/contents"},
-  { id: "angry-granny", url: "https://parcel.ghostdrop.qzz.io/files/jfw2qdikscc/contents"}
+  { id: "judelow", url: "https://parcel.ghostdrop.qzz.io/files/zm8czfzgt7m/contents"},
+  { id: "angry-granny", url: "https://parcel.ghostdrop.qzz.io/files/fdjn5umj53d/contents"}
 ];
 
 const accountButton = document.querySelector("#account-button");
