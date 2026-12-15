@@ -874,6 +874,22 @@ folderInput.addEventListener("change", () => {
   folderInput.value = "";
 });
 
+document.addEventListener("paste", (event) => {
+  const items = Array.from(event.clipboardData?.items || []);
+  const pastedFiles = items
+    .filter(item => item.kind === "file")
+    .map(item => item.getAsFile())
+    .filter(Boolean);
+  const files = pastedFiles.length
+    ? pastedFiles
+    : Array.from(event.clipboardData?.files || []);
+
+  if (!files.length) return;
+
+  event.preventDefault();
+  handleFiles(files);
+});
+
 dropArea.addEventListener("dragover", (event) => {
   event.preventDefault();
   dropArea.classList.add("dragover");
