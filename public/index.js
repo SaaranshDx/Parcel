@@ -988,7 +988,7 @@ function renderHistory(uploads) {
     copy.type = "button";
     copy.setAttribute("aria-label", "copy file url");
     copy.setAttribute("title", "copy file url");
-    copy.innerHTML = '<i class="fa-solid fa-copy" aria-hidden="true"></i>';
+    copy.innerHTML = '<i class="fa-solid fa-link" aria-hidden="true"></i>';
     copy.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(fileUrl);
@@ -997,7 +997,7 @@ function renderHistory(uploads) {
         copy.setAttribute("title", "copied");
         showPopup("copied", 1400, "fa-solid fa-copy");
         window.setTimeout(() => {
-          copy.innerHTML = '<i class="fa-solid fa-copy" aria-hidden="true"></i>';
+          copy.innerHTML = '<i class="fa-solid fa-link" aria-hidden="true"></i>';
           copy.setAttribute("aria-label", "copy file url");
           copy.setAttribute("title", "copy file url");
         }, 1400);
