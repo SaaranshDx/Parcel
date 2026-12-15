@@ -781,11 +781,57 @@ button:disabled {
 
 .page-shell {
   display: flex;
-  width: min(720px, calc(100% - 40px));
+  width: 100%;
   min-height: 0;
   flex: 1;
   flex-direction: column;
-  margin: 28px auto 24px;
+  margin: 28px 0 24px;
+  padding: 0 32px;
+}
+
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(21, 21, 21, .72);
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+
+.drop-overlay[hidden] {
+  display: none;
+}
+
+.drop-overlay-content {
+  display: flex;
+  width: min(440px, 100%);
+  min-height: 220px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 32px;
+  border: 2px dashed rgba(255, 255, 255, .75);
+  border-radius: 16px;
+  color: #fff;
+  text-align: center;
+}
+
+.drop-overlay-content i {
+  margin-bottom: 4px;
+  font-size: 34px;
+}
+
+.drop-overlay-content strong {
+  font-size: 22px;
+}
+
+.drop-overlay-content span {
+  color: rgba(255, 255, 255, .78);
+  font-size: 13px;
 }
 
 .site-footer {
@@ -851,6 +897,11 @@ button:disabled {
   display: flex;
   min-height: 0;
   flex-direction: column;
+}
+
+.history-card {
+  width: min(720px, 100%);
+  margin-inline: auto;
 }
 
 h1 {
@@ -1295,9 +1346,10 @@ body.dark .file-url-copy:hover {
   }
 
   .page-shell {
-    width: min(100% - 24px, 720px);
+    width: 100%;
     margin-top: 20px;
     margin-bottom: 16px;
+    padding: 0 12px;
   }
 
   .upload-card,

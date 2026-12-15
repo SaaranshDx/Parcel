@@ -51,6 +51,7 @@ const copyKeyButton = document.querySelector("#copy-key");
 const fileInput = document.querySelector("#file-input");
 const folderInput = document.querySelector("#folder-input");
 const dropArea = document.querySelector("#drop-area");
+const dropOverlay = document.querySelector("#drop-overlay");
 const fileList = document.querySelector("#file-list");
 const uploadButton = document.querySelector("#upload-submit");
 const uploadStatus = document.querySelector("#upload-status");
@@ -890,15 +891,48 @@ document.addEventListener("paste", (event) => {
   handleFiles(files);
 });
 
-dropArea.addEventListener("dragover", (event) => {
+let dragDepth = 0;
+
+function isFileDrag(event) {
+  return Array.from(event.dataTransfer?.types || []).includes("Files");
+}
+
+function hideDropOverlay() {
+  dragDepth = 0;
+  dropOverlay.hidden = true;
+  dropOverlay.setAttribute("aria-hidden", "true");
+  dropArea.classList.remove("dragover");
+}
+
+document.addEventListener("dragenter", (event) => {
+  if (!isFileDrag(event)) return;
+
   event.preventDefault();
+  dragDepth += 1;
+  dropOverlay.hidden = false;
+  dropOverlay.setAttribute("aria-hidden", "false");
   dropArea.classList.add("dragover");
 });
 
-dropArea.addEventListener("dragleave", () => dropArea.classList.remove("dragover"));
-dropArea.addEventListener("drop", async (event) => {
+document.addEventListener("dragover", (event) => {
+  if (!isFileDrag(event)) return;
+
   event.preventDefault();
-  dropArea.classList.remove("dragover");
+  event.dataTransfer.dropEffect = "copy";
+});
+
+document.addEventListener("dragleave", (event) => {
+  if (!isFileDrag(event)) return;
+
+  dragDepth = Math.max(0, dragDepth - 1);
+  if (dragDepth === 0) hideDropOverlay();
+});
+
+document.addEventListener("drop", async (event) => {
+  if (!isFileDrag(event)) return;
+
+  event.preventDefault();
+  hideDropOverlay();
 
   try {
     const dropped = await getDroppedFiles(event.dataTransfer);
@@ -908,6 +942,8 @@ dropArea.addEventListener("drop", async (event) => {
     showPopup("could not read the dropped folder", 4200, "fa-solid fa-triangle-exclamation");
   }
 });
+
+window.addEventListener("blur", hideDropOverlay);
 
 async function zipFiles(files) {
   if (!window.JSZip) throw new Error("zip support is unavailable");
