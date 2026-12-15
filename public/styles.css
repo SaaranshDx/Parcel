@@ -769,6 +769,13 @@ h1 {
   font-size: 13px;
 }
 
+.upload-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
 .button {
   min-height: 38px;
   padding: 0 16px;

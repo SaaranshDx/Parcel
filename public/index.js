@@ -30,6 +30,7 @@ const confirmAction = document.querySelector("#confirm-action");
 const keyReveal = document.querySelector("#key-reveal");
 const copyKeyButton = document.querySelector("#copy-key");
 const fileInput = document.querySelector("#file-input");
+const folderInput = document.querySelector("#folder-input");
 const dropArea = document.querySelector("#drop-area");
 const fileList = document.querySelector("#file-list");
 const uploadButton = document.querySelector("#upload-submit");
@@ -581,9 +582,10 @@ function removeSelectedFile(index) {
   selectedFiles.splice(index, 1);
   if (selectedFiles.length === 0) selectedFolder = false;
   fileInput.value = "";
+  folderInput.value = "";
   renderSelectedFiles();
   uploadStatus.textContent = selectedFiles.length
-    ? `${selectedFiles.length} file(s) ready${selectedFolder ? " · folder will be zipped" : ""}`
+    ? `${selectedFiles.length} file(s) ready${selectedFolder ? " · folder contents will upload separately" : ""}`
     : "";
 }
 
@@ -612,14 +614,80 @@ function renderSelectedFiles() {
   uploadButton.disabled = selectedFiles.length === 0;
 }
 
-function handleFiles(files) {
+function readDroppedDirectory(directory) {
+  const reader = directory.createReader();
+  const entries = [];
+
+  return new Promise((resolve, reject) => {
+    const readBatch = () => {
+      reader.readEntries((batch) => {
+        if (batch.length === 0) {
+          resolve(entries);
+          return;
+        }
+
+        entries.push(...batch);
+        readBatch();
+      }, reject);
+    };
+
+    readBatch();
+  });
+}
+
+function readDroppedFile(fileEntry) {
+  return new Promise((resolve, reject) => {
+    fileEntry.file(resolve, reject);
+  });
+}
+
+async function getDroppedFiles(dataTransfer) {
+  const items = Array.from(dataTransfer.items || []);
+  const entries = items
+    .map(item => item.webkitGetAsEntry?.())
+    .filter(Boolean);
+
+  if (entries.length === 0) {
+    const files = Array.from(dataTransfer.files || []);
+    return {
+      files,
+      hasFolder: files.some(file => Boolean(file.webkitRelativePath))
+    };
+  }
+
+  const files = [];
+  let hasFolder = false;
+
+  async function visit(entry) {
+    if (entry.isFile) {
+      files.push(await readDroppedFile(entry));
+      return;
+    }
+
+    if (!entry.isDirectory) return;
+
+    hasFolder = true;
+    const children = await readDroppedDirectory(entry);
+    for (const child of children) {
+      await visit(child);
+    }
+  }
+
+  for (const entry of entries) {
+    await visit(entry);
+  }
+
+  return { files, hasFolder };
+}
+
+function handleFiles(files, folderSelected = false) {
   const incomingFiles = Array.from(files);
   const oversizedFiles = incomingFiles.filter((file) => file.size > MAX_UPLOAD_SIZE);
-  selectedFolder = incomingFiles.some((file) => Boolean(file.webkitRelativePath));
+  selectedFolder = folderSelected || incomingFiles.some((file) => Boolean(file.webkitRelativePath));
   selectedFiles = incomingFiles.filter((file) => file.size <= MAX_UPLOAD_SIZE);
   renderSelectedFiles();
   uploadStatus.textContent = selectedFiles.length
-    ? `${selectedFiles.length} file(s) ready${selectedFolder ? " · folder will be zipped" : ""}`
+    ? `${selectedFiles.length} file(s) ready${selectedFolder ? " · folder contents will upload separately" : ""}`
     : "";
 
   if (oversizedFiles.length) {
@@ -631,7 +699,15 @@ function handleFiles(files) {
 }
 
 document.querySelector("#upload-btn").addEventListener("click", () => fileInput.click());
-fileInput.addEventListener("change", () => handleFiles(fileInput.files));
+document.querySelector("#folder-btn").addEventListener("click", () => folderInput.click());
+fileInput.addEventListener("change", () => {
+  handleFiles(fileInput.files);
+  fileInput.value = "";
+});
+folderInput.addEventListener("change", () => {
+  handleFiles(folderInput.files);
+  folderInput.value = "";
+});
 
 dropArea.addEventListener("dragover", (event) => {
   event.preventDefault();
@@ -639,10 +715,17 @@ dropArea.addEventListener("dragover", (event) => {
 });
 
 dropArea.addEventListener("dragleave", () => dropArea.classList.remove("dragover"));
-dropArea.addEventListener("drop", (event) => {
+dropArea.addEventListener("drop", async (event) => {
   event.preventDefault();
   dropArea.classList.remove("dragover");
-  handleFiles(event.dataTransfer.files);
+
+  try {
+    const dropped = await getDroppedFiles(event.dataTransfer);
+    handleFiles(dropped.files, dropped.hasFolder);
+  } catch (error) {
+    console.error(error);
+    showPopup("could not read the dropped folder", 4200, "fa-solid fa-triangle-exclamation");
+  }
 });
 
 async function zipFiles(files) {
@@ -704,7 +787,7 @@ uploadButton.addEventListener("click", async () => {
   const uploadedFiles = [];
   let filesToUpload = selectedFiles;
 
-  if (selectedFolder || selectedFiles.length > 1) {
+  if (!selectedFolder && selectedFiles.length > 1) {
     uploadStatus.textContent = `zipping ${selectedFiles.length} files`;
     try {
       filesToUpload = [await zipFiles(selectedFiles)];
@@ -733,6 +816,7 @@ uploadButton.addEventListener("click", async () => {
   selectedFiles = [];
   selectedFolder = false;
   fileInput.value = "";
+  folderInput.value = "";
   renderSelectedFiles();
   uploadStatus.textContent = failed ? `${uploaded} uploaded, ${failed} failed` : `${uploaded} uploaded`;
   if (uploadedFiles.length) {
