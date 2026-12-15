@@ -27,6 +27,28 @@ a {
 
 button {
   cursor: pointer;
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    opacity 140ms ease;
+}
+
+button:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+button:not(:disabled):active {
+  transform: translateY(1px) scale(.97);
+  box-shadow: none;
+  transition-duration: 60ms;
+}
+
+button:focus-visible {
+  outline: 3px solid rgba(77, 141, 255, .65);
+  outline-offset: 3px;
 }
 
 button:disabled {
@@ -961,6 +983,17 @@ h1 {
 
 [hidden] {
   display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
 }
 
 body.dark {
