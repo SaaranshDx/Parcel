@@ -90,6 +90,55 @@ pre {
   overflow-wrap: anywhere;
 }
 
+#notification-form {
+  display: grid;
+  max-width: 42em;
+  gap: .45em;
+  margin-block: 1em;
+}
+
+#notification-form input,
+#notification-form textarea {
+  width: 100%;
+  padding: .55em;
+  font: inherit;
+  resize: vertical;
+}
+
+#notification-form button {
+  justify-self: start;
+}
+
+.notification-admin-list {
+  display: grid;
+  gap: 1em;
+  margin-top: 1em;
+}
+
+.notification-admin-item {
+  position: relative;
+  max-width: 42em;
+  padding: 1em;
+  border: 1px solid #999;
+}
+
+.notification-admin-item h3 {
+  margin: 0 0 .35em;
+}
+
+.notification-admin-item p {
+  margin: 0 0 .6em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.notification-admin-item time {
+  display: block;
+  margin-bottom: .6em;
+  color: #666;
+  font-size: .9em;
+}
+
 .private-key-content {
   display: block;
   margin-block: 1em;

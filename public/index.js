@@ -17,6 +17,12 @@ const profilePictures = [
 
 const accountButton = document.querySelector("#account-button");
 const accountPopover = document.querySelector("#account-popover");
+const notificationButton = document.querySelector("#notification-button");
+const notificationPopover = document.querySelector("#notification-popover");
+const notificationList = document.querySelector("#notification-list");
+const notificationEmpty = document.querySelector("#notification-empty");
+const notificationCount = document.querySelector("#notification-count");
+const closeNotificationsButton = document.querySelector("#close-notifications");
 const accountName = document.querySelector("#account-name");
 const themeButton = document.querySelector("#theme-button");
 const themeIcon = document.querySelector("#theme-icon");
@@ -71,6 +77,16 @@ let authenticationPromise = null;
 let backupResolve = null;
 let confirmationResolve = null;
 let bannedBackdrop = null;
+let notifications = [];
+
+const notificationReadStorageKey = "parcelReadNotifications";
+let readNotificationIds = new Set();
+try {
+  const savedReadIds = JSON.parse(localStorage.getItem(notificationReadStorageKey) || "[]");
+  if (Array.isArray(savedReadIds)) readNotificationIds = new Set(savedReadIds);
+} catch {
+  readNotificationIds = new Set();
+}
 
 const avatar = document.querySelector("#avatar");
 let selectedPfpId = localStorage.getItem("parcelProfilePicture");
@@ -253,6 +269,117 @@ function openAccount() {
 function closeAccount() {
   accountPopover.hidden = true;
   accountButton.setAttribute("aria-expanded", "false");
+}
+
+function saveReadNotificationIds() {
+  localStorage.setItem(notificationReadStorageKey, JSON.stringify([...readNotificationIds]));
+}
+
+function updateNotificationCount() {
+  const unreadCount = notifications.filter(notification => !readNotificationIds.has(notification.id)).length;
+  notificationCount.textContent = String(unreadCount);
+  notificationCount.hidden = unreadCount === 0;
+  notificationCount.setAttribute("aria-label", `${unreadCount} unread notification${unreadCount === 1 ? "" : "s"}`);
+  notificationButton.setAttribute(
+    "aria-label",
+    unreadCount > 0 ? `open notifications, ${unreadCount} unread` : "open notifications"
+  );
+}
+
+function formatNotificationAge(value) {
+  const timestamp = new Date(value).getTime();
+  if (!Number.isFinite(timestamp)) return "unknown time";
+
+  const elapsed = Math.max(0, Date.now() - timestamp);
+  const hours = Math.floor(elapsed / (60 * 60 * 1000));
+  if (hours < 1) return "less than an hour ago";
+  return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+}
+
+function renderNotifications() {
+  notificationList.replaceChildren();
+  notificationEmpty.hidden = notifications.length > 0;
+
+  for (const notification of notifications) {
+    const item = document.createElement("article");
+    const unread = !readNotificationIds.has(notification.id);
+    item.className = `notification-item${unread ? " is-unread" : ""}`;
+
+    const content = document.createElement("div");
+    content.className = "notification-item-content";
+
+    const header = document.createElement("div");
+    header.className = "notification-item-header";
+
+    const titleRow = document.createElement("div");
+    titleRow.className = "notification-title-row";
+
+    const title = document.createElement("h3");
+    title.textContent = notification.title;
+
+    const timestamp = document.createElement("time");
+    timestamp.dateTime = notification.timestamp;
+    timestamp.textContent = formatNotificationAge(notification.timestamp);
+    titleRow.append(title, timestamp);
+    header.append(titleRow);
+
+    const body = document.createElement("p");
+    body.textContent = notification.body;
+    content.append(header, body);
+
+    if (unread) {
+      const acknowledge = document.createElement("button");
+      acknowledge.type = "button";
+      acknowledge.className = "notification-acknowledge";
+      acknowledge.setAttribute("aria-label", "acknowledge notification");
+      acknowledge.setAttribute("title", "acknowledge notification");
+      acknowledge.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i>';
+      acknowledge.addEventListener("click", () => {
+        readNotificationIds.add(notification.id);
+        saveReadNotificationIds();
+        renderNotifications();
+      });
+      item.append(content, acknowledge);
+    } else {
+      item.append(content);
+    }
+    notificationList.append(item);
+  }
+
+  updateNotificationCount();
+}
+
+async function loadNotifications() {
+  try {
+    const result = await readJson(await fetch("/notifications"));
+    notifications = Array.isArray(result.notifications) ? result.notifications : [];
+    notificationEmpty.textContent = "no notifications yet.";
+    const notificationIds = new Set(notifications.map(notification => notification.id));
+    let changed = false;
+    for (const readId of readNotificationIds) {
+      if (!notificationIds.has(readId)) {
+        readNotificationIds.delete(readId);
+        changed = true;
+      }
+    }
+    if (changed) saveReadNotificationIds();
+    renderNotifications();
+  } catch (error) {
+    notifications = [];
+    notificationEmpty.textContent = error.message;
+    renderNotifications();
+  }
+}
+
+function openNotifications() {
+  closeAccount();
+  notificationPopover.hidden = false;
+  notificationButton.setAttribute("aria-expanded", "true");
+}
+
+function closeNotifications() {
+  notificationPopover.hidden = true;
+  notificationButton.setAttribute("aria-expanded", "false");
 }
 
 function renderPfpPicker() {
@@ -462,6 +589,16 @@ function showFilePopup(fileId, fileName, duration = 10000) {
   return dismiss;
 }
 
+notificationButton.addEventListener("click", () => {
+  if (notificationPopover.hidden) {
+    openNotifications();
+  } else {
+    closeNotifications();
+  }
+});
+
+closeNotificationsButton.addEventListener("click", closeNotifications);
+
 accountButton.addEventListener("click", () => {
   if (!privateKey) {
     requestAuthentication();
@@ -497,6 +634,7 @@ closePfpPickerButton.addEventListener("click", closePfpPicker);
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
   closeAccount();
+  closeNotifications();
   closePfpPicker();
 });
 
@@ -1170,6 +1308,8 @@ document.querySelectorAll(".tab").forEach((tab) => {
 });
 
 document.querySelector("#refresh-history").addEventListener("click", loadHistory);
+
+loadNotifications();
 
 loadAccount()
   .catch((error) => {

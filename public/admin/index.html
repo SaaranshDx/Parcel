@@ -58,6 +58,21 @@
         <h2 id="user-detail-heading">User details</h2>
         <div id="user-detail-content"></div>
       </section>
+
+      <section aria-labelledby="notifications-heading">
+        <h2 id="notifications-heading">Notifications</h2>
+        <form id="notification-form">
+          <label for="notification-title">title</label>
+          <input id="notification-title" name="title" type="text" maxlength="200" required>
+          <label for="notification-body">body</label>
+          <textarea id="notification-body" name="body" rows="4" maxlength="5000" required></textarea>
+          <button type="submit">add notification</button>
+        </form>
+        <button id="refresh-notifications" type="button">refresh notifications</button>
+        <p id="notifications-status" role="status"></p>
+        <div id="notifications-list" class="notification-admin-list"></div>
+        <p id="notifications-empty" hidden>no notifications found.</p>
+      </section>
     </main>
 
     <dialog id="metadata-dialog">

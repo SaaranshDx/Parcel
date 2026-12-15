@@ -12,6 +12,11 @@ const {
 } = require("../utils/users");
 const loadFileMeta = require("../utils/loadFileMeta");
 const readUploadIndex = require("../utils/readUploadIndex");
+const {
+  getNotifications,
+  addNotification,
+  removeNotification
+} = require("../utils/notifications");
 
 async function requireAdmin(req, res) {
   const adminKey = getCredential(req, "adminKey");
@@ -203,6 +208,82 @@ router.post("/users/:username/rotate-key", async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "failed to rotate the user's private key"
+    });
+  }
+});
+
+router.get("/notifications", async (req, res) => {
+  try {
+    if (!await requireAdmin(req, res)) return;
+
+    return res.status(200).json({
+      success: true,
+      notifications: getNotifications()
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      success: false,
+      message: "failed to read notifications"
+    });
+  }
+});
+
+router.post("/notifications", async (req, res) => {
+  try {
+    if (!await requireAdmin(req, res)) return;
+
+    const title = typeof req.body?.title === "string" ? req.body.title.trim() : "";
+    const body = typeof req.body?.body === "string" ? req.body.body.trim() : "";
+
+    if (!title || !body) {
+      return res.status(400).json({
+        success: false,
+        message: "notification title and body are required"
+      });
+    }
+
+    if (title.length > 200 || body.length > 5000) {
+      return res.status(400).json({
+        success: false,
+        message: "notification title or body is too long"
+      });
+    }
+
+    return res.status(201).json({
+      success: true,
+      notification: addNotification(title, body)
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      success: false,
+      message: "failed to add notification"
+    });
+  }
+});
+
+router.delete("/notifications/:id", async (req, res) => {
+  try {
+    if (!await requireAdmin(req, res)) return;
+
+    const removed = removeNotification(req.params.id);
+    if (!removed) {
+      return res.status(404).json({
+        success: false,
+        message: "notification was not found"
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      notification: removed
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      success: false,
+      message: "failed to remove notification"
     });
   }
 });

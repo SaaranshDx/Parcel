@@ -11,6 +11,12 @@ const usersEmpty = document.querySelector("#users-empty");
 const usersStatus = document.querySelector("#users-status");
 const userDetail = document.querySelector("#user-detail");
 const userDetailContent = document.querySelector("#user-detail-content");
+const notificationForm = document.querySelector("#notification-form");
+const notificationTitle = document.querySelector("#notification-title");
+const notificationBody = document.querySelector("#notification-body");
+const notificationsList = document.querySelector("#notifications-list");
+const notificationsEmpty = document.querySelector("#notifications-empty");
+const notificationsStatus = document.querySelector("#notifications-status");
 const metadataDialog = document.querySelector("#metadata-dialog");
 const metadataContent = document.querySelector("#metadata-content");
 const privateKeyDialog = document.querySelector("#private-key-dialog");
@@ -156,6 +162,81 @@ function renderUsers(users) {
 
     row.append(nameCell, statusCell, regionCell, actions);
     usersList.append(row);
+  }
+}
+
+function renderNotifications(notifications) {
+  notificationsList.replaceChildren();
+  notificationsEmpty.hidden = notifications.length > 0;
+
+  for (const notification of notifications) {
+    const item = document.createElement("article");
+    item.className = "notification-admin-item";
+
+    const heading = document.createElement("h3");
+    heading.textContent = notification.title;
+
+    const body = document.createElement("p");
+    body.textContent = notification.body;
+
+    const timestamp = document.createElement("time");
+    timestamp.dateTime = notification.timestamp;
+    timestamp.textContent = formatDate(notification.timestamp);
+
+    const remove = makeButton("remove", () => removeNotification(notification.id));
+    item.append(heading, body, timestamp, remove);
+    notificationsList.append(item);
+  }
+}
+
+async function loadNotifications() {
+  setStatus(notificationsStatus, "loading...");
+  try {
+    const result = await apiFetch("/admin/notifications");
+    const notifications = Array.isArray(result.notifications) ? result.notifications : [];
+    renderNotifications(notifications);
+    setStatus(notificationsStatus, `${notifications.length} notification(s)`);
+  } catch (error) {
+    renderNotifications([]);
+    setStatus(notificationsStatus, error.message);
+  }
+}
+
+async function removeNotification(notificationId) {
+  if (!notificationId || !window.confirm("Remove this notification?")) return;
+
+  try {
+    await apiFetch(`/admin/notifications/${encodeURIComponent(notificationId)}`, {
+      method: "DELETE"
+    });
+    await loadNotifications();
+  } catch (error) {
+    setStatus(notificationsStatus, error.message);
+  }
+}
+
+async function addNotification(event) {
+  event.preventDefault();
+  const title = notificationTitle.value.trim();
+  const body = notificationBody.value.trim();
+  if (!title || !body) return;
+
+  const submitButton = notificationForm.querySelector("button[type=submit]");
+  submitButton.disabled = true;
+  setStatus(notificationsStatus, "adding...");
+
+  try {
+    await apiFetch("/admin/notifications", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ title, body })
+    });
+    notificationForm.reset();
+    await loadNotifications();
+  } catch (error) {
+    setStatus(notificationsStatus, error.message);
+  } finally {
+    submitButton.disabled = false;
   }
 }
 
@@ -349,7 +430,7 @@ async function authenticate() {
     await apiFetch("/admin/history");
     adminContent.hidden = false;
     setStatus(authStatus, "authenticated");
-    await Promise.all([loadHistory(), loadUsers()]);
+    await Promise.all([loadHistory(), loadUsers(), loadNotifications()]);
   } catch (error) {
     adminKey = null;
     adminContent.hidden = true;
@@ -359,6 +440,8 @@ async function authenticate() {
 
 document.querySelector("#refresh-history").addEventListener("click", loadHistory);
 document.querySelector("#refresh-users").addEventListener("click", loadUsers);
+document.querySelector("#refresh-notifications").addEventListener("click", loadNotifications);
+notificationForm.addEventListener("submit", addNotification);
 document.querySelector("#change-key").addEventListener("click", authenticate);
 copyPrivateKeyButton.addEventListener("click", async () => {
   if (!revealedPrivateKey) return;

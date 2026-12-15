@@ -39,10 +39,12 @@ app.use("/files/delete", deleteLimiter);
 const filesRoutes = require('./routes/files');
 const identityRoutes = require('./routes/identity');
 const adminRoutes = require('./routes/admin');
+const notificationsRoutes = require('./routes/notifications');
 
 app.use('/files', filesRoutes);
 app.use('/identity', identityRoutes);
 app.use("/admin", adminRoutes);
+app.use('/notifications', notificationsRoutes);
 
 app.get('/', (req, res) => {
   return res.status(200).json({message: "huh u seem to be investigating our api", success: true})
