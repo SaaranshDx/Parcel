@@ -33,6 +33,7 @@ async function registerNewUser({ ipAddress = null, region = null } = {}) {
             id: name,
             // we save it hashed now :3
             privateKey,
+            pfpId: "default",
             banned: false,
             ipAddress,
             region
@@ -46,7 +47,8 @@ async function registerNewUser({ ipAddress = null, region = null } = {}) {
 
         const indexed = await addUserToIndex(name, privateKey, {
             ipAddress,
-            region
+            region,
+            pfpId: "default"
         });
         if (!indexed) {
             throw new Error("Failed to add user to index");
@@ -56,7 +58,8 @@ async function registerNewUser({ ipAddress = null, region = null } = {}) {
             success: true,
             message: "registered yay",
             privateKey: privateKeyPlain,
-            publicName: name
+            publicName: name,
+            pfpId: "default"
         };
 
     } catch (error) {

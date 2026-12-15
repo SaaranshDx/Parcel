@@ -4,6 +4,7 @@ const registerNewUser = require("../utils/newId");
 const getRegistrationInfo = require("../utils/getRegistrationInfo");
 const { getUserByPrivateKey } = require("../utils/users");
 const rotatePrivateKey = require("../utils/rotatePrivateKey");
+const setProfilePicture = require("../utils/setProfilePicture");
 const router = express.Router();
 
 router.get("/me", async (req, res) => {
@@ -33,6 +34,7 @@ router.get("/me", async (req, res) => {
       success: true,
       valid: true,
       publicName,
+      pfpId: user.pfpId || null,
       banned: user.banned === true
     });
   } catch (error) {
@@ -41,6 +43,57 @@ router.get("/me", async (req, res) => {
       success: false,
       valid: false,
       message: "FUCK I HAD ONE PURPOSE TO VALIDATE THE DAMN PUBLIC KEY"
+    });
+  }
+});
+
+router.post("/pfp", async (req, res) => {
+  const privateKey = req.query.privateKey;
+  const pfpId = typeof req.query.pfpId === "string"
+    ? req.query.pfpId.trim()
+    : typeof req.query.pfp === "string"
+      ? req.query.pfp.trim()
+      : "";
+
+  if (
+    typeof privateKey !== "string" || !privateKey ||
+    !/^[a-zA-Z0-9_-]+$/.test(pfpId)
+  ) {
+    return res.status(400).json({
+      success: false,
+      valid: false,
+      message: "a valid privateKey and pfpId are required"
+    });
+  }
+
+  try {
+    const user = await getUserByPrivateKey(privateKey);
+    if (!user?.id) {
+      return res.status(401).json({
+        success: false,
+        valid: false,
+        message: "the private key is invalid brodii"
+      });
+    }
+
+    const updatedUser = await setProfilePicture(user.id, pfpId);
+    if (!updatedUser) {
+      throw new Error("profile picture update did not find the user");
+    }
+
+    return res.status(200).json({
+      success: true,
+      valid: true,
+      id: updatedUser.id,
+      pfpId: updatedUser.pfpId,
+      message: "profile picture updated successfully"
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      success: false,
+      valid: false,
+      message: "uhh something seems to be fucked right here"
     });
   }
 });

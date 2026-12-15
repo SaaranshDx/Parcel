@@ -1,5 +1,19 @@
 const avatarSource = "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20fill%3D%22none%22%20shape-rendering%3D%22auto%22%3E%3Cmetadata%20xmlns%3Ardf%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2F02%2F22-rdf-syntax-ns%23%22%20xmlns%3Axsi%3D%22http%3A%2F%2Fwww.w3.org%2F2001%2FXMLSchema-instance%22%20xmlns%3Adc%3D%22http%3A%2F%2Fpurl.org%2Fdc%2Felements%2F1.1%2F%22%20xmlns%3Adcterms%3D%22http%3A%2F%2Fpurl.org%2Fdc%2Fterms%2F%22%3E%3Crdf%3ARDF%3E%3Crdf%3ADescription%3E%3Cdc%3Atitle%3EThumbs%3C%2Fdc%3Atitle%3E%3Cdc%3Acreator%3EDiceBear%3C%2Fdc%3Acreator%3E%3Cdc%3Asource%20xsi%3Atype%3D%22dcterms%3AURI%22%3Ehttps%3A%2F%2Fwww.dicebear.com%3C%2Fdc%3Asource%3E%3Cdcterms%3Alicense%20xsi%3Atype%3D%22dcterms%3AURI%22%3Ehttps%3A%2F%2Fcreativecommons.org%2Fpublicdomain%2Fzero%2F1.0%2F%3C%2Fdcterms%3Alicense%3E%3Cdc%3Arights%3E%E2%80%9EThumbs%E2%80%9D%20(https%3A%2F%2Fwww.dicebear.com)%20by%20%E2%80%9EDiceBear%E2%80%9D%2C%20licensed%20under%20%E2%80%9ECC0%201.0%E2%80%9D%20(https%3A%2F%2Fcreativecommons.org%2Fpublicdomain%2Fzero%2F1.0%2F)%3C%2Fdc%3Arights%3E%3C%2Frdf%3ADescription%3E%3C%2Frdf%3ARDF%3E%3C%2Fmetadata%3E%3Cmask%20id%3D%22viewboxMask%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2250%22%20ry%3D%2250%22%20x%3D%220%22%20y%3D%220%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fmask%3E%3Cg%20mask%3D%22url(%23viewboxMask)%22%3E%3Crect%20fill%3D%22%231c799f%22%20width%3D%22100%22%20height%3D%22100%22%20x%3D%220%22%20y%3D%220%22%2F%3E%3Cg%20transform%3D%22translate(-5%2C%20-3)%20rotate(-18%2050%2070)%22%3E%3Cpath%20d%3D%22M95%2053.33C95%2029.4%2074.85%2010%2050%2010S5%2029.4%205%2053.33V140h90V53.33Z%22%20fill%3D%22%230a5b83%22%2F%3E%3Cg%20transform%3D%22translate(29%2033)%22%3E%3Cg%20transform%3D%22translate(-2%2C%2010)%20rotate(20%2021%2021)%22%3E%3Cg%20transform%3D%22translate(0%203)%22%3E%3Cpath%20d%3D%22M16%208c0%201.66-1.12%203-2.5%203S11%209.66%2011%208s1.12-3%202.5-3S16%206.34%2016%208ZM31%208c0%201.66-1.12%203-2.5%203S26%209.66%2026%208s1.12-3%202.5-3S31%206.34%2031%208Z%22%20fill%3D%22%23ffffff%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(6%2025)%22%3E%3Cpath%20d%3D%22M15%2014C1.9%2014-.72%201.29.15.23%201.03-.83%206.27%202.11%2015%202.11S28.97-.83%2029.85.23C30.72%201.3%2028.1%2014%2015%2014Z%22%20fill%3D%22%23ffffff%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E";
 
+const profilePictures = [
+  { id: "default", url: avatarSource },
+  { id: "blue-thumb", url: "https://api.dicebear.com/9.x/thumbs/svg?seed=parcel-blue" },
+  { id: "purple-thumb", url: "https://api.dicebear.com/9.x/thumbs/svg?seed=parcel-purple" },
+  { id: "keyboard-cat", url: "https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif" },
+  { id: "im-so-in-love-with-you", url: "https://cdn.betterlyrics.org/avatars/im-so-in-love-with-you.webp"},
+  {id: "cat-trauma", url: "https://cdn.betterlyrics.org/avatars/traumatic-cat.webp"},
+  { id: "oia-uia-cat", url: "https://cdn.betterlyrics.org/avatars/oia-uia-cat.webp"},
+  { id: "cat-mugshot", url: "https://cdn.betterlyrics.org/avatars/cat-mugshot.webp"},
+  { id: "fade-away", url: "https://cdn.betterlyrics.org/avatars/fades-away-oooooo.webp"},
+  {id: "nayan-cat", url: "https://cdn.betterlyrics.org/avatars/nyan-cat.webp"},
+  { id: "judelow", url: "https://parcel.ghostdrop.qzz.io/files/tl3lm3hg6h/contents"}
+];
+
 const accountButton = document.querySelector("#account-button");
 const accountPopover = document.querySelector("#account-popover");
 const accountName = document.querySelector("#account-name");
@@ -7,6 +21,9 @@ const themeButton = document.querySelector("#theme-button");
 const themeIcon = document.querySelector("#theme-icon");
 const logoutButton = document.querySelector("#logout-button");
 const rotateKeyButton = document.querySelector("#rotate-key-button");
+const pfpPicker = document.querySelector("#pfp-picker");
+const closePfpPickerButton = document.querySelector("#close-pfp-picker");
+const pfpGrid = document.querySelector("#pfp-grid");
 const popupRegion = document.querySelector("#popup-region");
 const privateKeyValue = document.querySelector("#private-key");
 const authSheet = document.querySelector("#auth-sheet");
@@ -49,7 +66,24 @@ let confirmationResolve = null;
 let bannedBackdrop = null;
 
 const avatar = document.querySelector("#avatar");
-avatar.src = avatarSource;
+let selectedPfpId = localStorage.getItem("parcelProfilePicture");
+
+function setProfilePicture(profilePicture, persist = true) {
+  const selected = profilePicture?.url ? profilePicture : profilePictures[0];
+  selectedPfpId = selected.id;
+  avatar.src = selected.url;
+  avatar.alt = `${selected.id} profile picture`;
+  if (persist) localStorage.setItem("parcelProfilePicture", selected.id);
+}
+
+function setProfilePictureById(pfpId, persist = true) {
+  setProfilePicture(
+    profilePictures.find(profilePicture => profilePicture.id === pfpId),
+    persist
+  );
+}
+
+setProfilePicture(profilePictures.find(profilePicture => profilePicture.id === selectedPfpId));
 
 function applyTheme(isDark) {
   document.body.classList.toggle("dark", isDark);
@@ -136,6 +170,7 @@ async function createAccount() {
   setPrivateKey(result.privateKey);
   localStorage.setItem("parcelPrivateKey", privateKey);
   setAccountName(result.publicName);
+  setProfilePictureById(result.pfpId);
   return result;
 }
 
@@ -148,6 +183,7 @@ async function loadAccount() {
       const result = await response.json();
       setPrivateKey(savedKey);
       setAccountName(result.publicName);
+      setProfilePictureById(result.pfpId);
       if (result.banned === true) showBannedPopup();
       return;
     }
@@ -156,6 +192,7 @@ async function loadAccount() {
 
   setPrivateKey("");
   setAccountName("login");
+  setProfilePictureById("default");
 }
 
 function openAccount() {
@@ -166,6 +203,55 @@ function openAccount() {
 function closeAccount() {
   accountPopover.hidden = true;
   accountButton.setAttribute("aria-expanded", "false");
+}
+
+function renderPfpPicker() {
+  pfpGrid.replaceChildren();
+
+  for (const profilePicture of profilePictures) {
+    const option = document.createElement("button");
+    option.type = "button";
+    option.className = "pfp-option";
+    option.setAttribute("role", "option");
+    option.setAttribute("aria-label", `use ${profilePicture.id} profile picture`);
+    option.setAttribute("aria-selected", String(profilePicture.id === selectedPfpId));
+    if (profilePicture.id === selectedPfpId) option.classList.add("is-selected");
+
+    const image = document.createElement("img");
+    image.src = profilePicture.url;
+    image.alt = `${profilePicture.id} profile picture`;
+    image.loading = "lazy";
+    option.append(image);
+    option.addEventListener("click", async () => {
+      option.disabled = true;
+
+      try {
+        const result = await readJson(await fetch(
+          `/identity/pfp?privateKey=${encodeURIComponent(privateKey)}&pfpId=${encodeURIComponent(profilePicture.id)}`,
+          { method: "POST" }
+        ));
+
+        setProfilePictureById(result.pfpId);
+        closePfpPicker();
+        showPopup("profile picture updated", 1800, "fa-solid fa-image");
+      } catch (error) {
+        showPopup(error.message, 4200, "fa-solid fa-triangle-exclamation");
+      } finally {
+        option.disabled = false;
+      }
+    });
+    pfpGrid.append(option);
+  }
+}
+
+function openPfpPicker() {
+  closeAccount();
+  renderPfpPicker();
+  pfpPicker.hidden = false;
+}
+
+function closePfpPicker() {
+  pfpPicker.hidden = true;
 }
 
 function showPopup(message, duration = 3000, iconClasses = "fa-solid fa-circle-info") {
@@ -340,9 +426,20 @@ accountButton.addEventListener("click", () => {
 });
 
 document.querySelector("#close-account").addEventListener("click", closeAccount);
+avatar.addEventListener("click", (event) => {
+  event.stopPropagation();
+  if (!privateKey) {
+    requestAuthentication();
+    return;
+  }
+  openPfpPicker();
+});
+closePfpPickerButton.addEventListener("click", closePfpPicker);
 
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") closeAccount();
+  if (event.key !== "Escape") return;
+  closeAccount();
+  closePfpPicker();
 });
 
 loginForm.addEventListener("submit", async (event) => {
@@ -354,8 +451,9 @@ loginForm.addEventListener("submit", async (event) => {
   try {
     const result = await readJson(await fetch(`/identity/me?privateKey=${encodeURIComponent(key)}`));
     setPrivateKey(key);
-    localStorage.setItem("parcelPrivateKey", key);
+    localStorage.setItem("parcelPrivateKey", privateKey);
     setAccountName(result.publicName);
+    setProfilePictureById(result.pfpId);
     if (result.banned === true) showBannedPopup();
     finishAuthentication();
   } catch (error) {
@@ -478,6 +576,7 @@ logoutButton.addEventListener("click", async () => {
   sessionStorage.removeItem("parcelPrivateKey");
   setPrivateKey("");
   setAccountName("login");
+  setProfilePictureById("default");
 });
 
 keyReveal.addEventListener("click", () => {

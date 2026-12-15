@@ -81,7 +81,8 @@ async function addUserToIndex(userId, privateKey, metadata = {}) {
 
     const userMetadata = {
       ipAddress: metadata.ipAddress ?? null,
-      region: metadata.region ?? null
+      region: metadata.region ?? null,
+      pfpId: metadata.pfpId ?? "default"
     };
     const existingUser = index.users.find(user => user.id === userId);
     if (existingUser) {
