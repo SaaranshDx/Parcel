@@ -150,24 +150,35 @@ button:disabled {
   background: #f3f3f1;
 }
 
+.rotate-key-button,
 .logout-button {
   width: 100%;
-  margin-top: 14px;
   padding: 10px 0 0;
   border: 0;
-  border-top: 1px solid #e5e5e2;
   color: #777;
   background: transparent;
   font-size: 12px;
   text-align: left;
 }
 
+.rotate-key-button {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid #e5e5e2;
+}
+
+.rotate-key-button:hover,
 .logout-button:hover {
   color: #151515;
 }
 
+.rotate-key-button i,
 .logout-button i {
   margin-right: 6px;
+}
+
+.logout-button {
+  margin-top: 8px;
 }
 
 .key-label {
@@ -1012,6 +1023,7 @@ body.dark .site-footer a,
 body.dark .account-chevron,
 body.dark .key-label,
 body.dark .sheet-close,
+body.dark .rotate-key-button,
 body.dark .logout-button,
 body.dark .history-meta,
 body.dark .empty-state,
@@ -1048,6 +1060,18 @@ body.dark .drop-area {
 
 body.dark .drop-area p {
   color: #f2f2f2;
+}
+
+body.dark .rotate-key-button,
+body.dark .logout-button {
+  border-top-color: #383838;
+  color: #999;
+}
+
+body.dark .rotate-key-button:hover,
+body.dark .logout-button:hover {
+  color: #f2f2f2;
+  background: #2a2a2a;
 }
 
 body.dark .drop-area.dragover,

@@ -3,6 +3,7 @@ const registerNewUser = require("../utils/newId");
 
 const getRegistrationInfo = require("../utils/getRegistrationInfo");
 const { getUserByPrivateKey } = require("../utils/users");
+const rotatePrivateKey = require("../utils/rotatePrivateKey");
 const router = express.Router();
 
 router.get("/me", async (req, res) => {
@@ -51,6 +52,53 @@ router.get("/new", async (req, res) => {
     return res.status(201).json(f);
   } catch (error) {
     return res.status(500).json({success: false, message: "failed to register the account >:("})
+  }
+});
+
+router.post("/rotate", async (req, res) => {
+  const privateKey = req.query.privateKey;
+  const invalidKeyMessage = "who the hell are you even trying to rotate?? the key is invalid brodii";
+
+  if (typeof privateKey !== "string" || !privateKey) {
+    return res.status(401).json({
+      success: false,
+      valid: false,
+      message: invalidKeyMessage
+    });
+  }
+
+  try {
+    const user = await getUserByPrivateKey(privateKey);
+    if (!user?.id) {
+      return res.status(401).json({
+        success: false,
+        valid: false,
+        message: invalidKeyMessage
+      });
+    }
+
+    const result = await rotatePrivateKey(user.id);
+    if (!result?.user?.id || !result.privateKey) {
+      throw new Error("private-key rotation did not return a key");
+    }
+
+    return res.json({
+      success: true,
+      valid: true,
+      id: result.user.id,
+      privateKey: result.privateKey,
+      banned: result.user.banned,
+      ipAddress: result.user.ipAddress,
+      region: result.user.region,
+      message: "your key rotated succesfully Yayyayayayayyayy"
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      success: false,
+      valid: false,
+      message: "uhh something seems to be fucked right here"
+    });
   }
 });
 

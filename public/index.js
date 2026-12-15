@@ -6,6 +6,7 @@ const accountName = document.querySelector("#account-name");
 const themeButton = document.querySelector("#theme-button");
 const themeIcon = document.querySelector("#theme-icon");
 const logoutButton = document.querySelector("#logout-button");
+const rotateKeyButton = document.querySelector("#rotate-key-button");
 const popupRegion = document.querySelector("#popup-region");
 const privateKeyValue = document.querySelector("#private-key");
 const authSheet = document.querySelector("#auth-sheet");
@@ -374,6 +375,38 @@ createAccountButton.addEventListener("click", async () => {
     showPopup(error.message, 4200, "fa-solid fa-triangle-exclamation");
   } finally {
     createAccountButton.disabled = false;
+  }
+});
+
+rotateKeyButton.addEventListener("click", async () => {
+  if (!privateKey) {
+    closeAccount();
+    await requestAuthentication();
+    return;
+  }
+
+  rotateKeyButton.disabled = true;
+  closeAccount();
+
+  try {
+    const result = await readJson(await fetch(
+      `/identity/rotate?privateKey=${encodeURIComponent(privateKey)}`,
+      { method: "POST" }
+    ));
+
+    setPrivateKey(result.privateKey);
+    localStorage.setItem("parcelPrivateKey", privateKey);
+    setAccountName(result.id);
+    await requestBackupConfirmation(
+      result.privateKey,
+      "save your new private key",
+      "your old private key no longer works. back up and save this new key now.",
+      "i backed it up"
+    );
+  } catch (error) {
+    showPopup(error.message, 4200, "fa-solid fa-triangle-exclamation");
+  } finally {
+    rotateKeyButton.disabled = false;
   }
 });
 

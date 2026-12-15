@@ -51,7 +51,6 @@ async function rotatePrivateKey(userId) {
     }
     throw error;
   }
-
   return {
     user,
     privateKey
