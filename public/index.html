@@ -36,6 +36,30 @@
               <i class="fa-solid fa-copy" aria-hidden="true"></i>
             </button>
           </div>
+          <div class="storage-quota">
+            <div class="storage-quota-header">
+              <span class="storage-label">storage used</span>
+              <span
+                class="storage-used"
+                id="storage-used"
+                tabindex="0"
+                data-quota="0 b / 2 gb"
+                aria-label="0 b of 2 gb used"
+              >0 b</span>
+            </div>
+            <div
+              class="storage-track"
+              id="storage-track"
+              role="progressbar"
+              aria-label="file storage usage"
+              aria-valuemin="0"
+              aria-valuemax="2147483648"
+              aria-valuenow="0"
+              aria-valuetext="0 b of 2 gb used"
+            >
+              <div class="storage-fill" id="storage-fill"></div>
+            </div>
+          </div>
           <button class="change-pfp-button" id="change-pfp-button" type="button">
             <i class="fa-solid fa-image" aria-hidden="true"></i>
             change profile picture

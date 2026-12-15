@@ -5,6 +5,7 @@ const getRegistrationInfo = require("../utils/getRegistrationInfo");
 const { getUserByPrivateKey } = require("../utils/users");
 const rotatePrivateKey = require("../utils/rotatePrivateKey");
 const setProfilePicture = require("../utils/setProfilePicture");
+const getStorageUsage = require("../utils/getUserStorageUsageById");
 const router = express.Router();
 
 router.get("/me", async (req, res) => {
@@ -21,7 +22,6 @@ router.get("/me", async (req, res) => {
   try {
     const user = await getUserByPrivateKey(privateKey);
     const publicName = user?.id;
-    console.log(publicName);
     if (!publicName) {
       return res.status(401).json({
         success: false,
@@ -29,13 +29,18 @@ router.get("/me", async (req, res) => {
         message: "invalid privateKey bwi bwi :3"
       });
     }
-
+    // dis is bytes i need to warn myself everywhere cuz im GONNA fuck this sometime up
+    const StorageUsed = await getStorageUsage(publicName);
+    const STORAGE_LIMIT = 2 * 1024 * 1024 * 1024;
+    const reachedQuota = StorageUsed >= STORAGE_LIMIT
     return res.status(200).json({
       success: true,
       valid: true,
       publicName,
       pfpId: user.pfpId || null,
-      banned: user.banned === true
+      banned: user.banned === true,
+      storageUsed: StorageUsed,
+      reachedQuota: reachedQuota
     });
   } catch (error) {
     console.error(error);

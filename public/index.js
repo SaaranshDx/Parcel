@@ -56,8 +56,12 @@ const uploadButton = document.querySelector("#upload-submit");
 const uploadStatus = document.querySelector("#upload-status");
 const historyList = document.querySelector("#history-list");
 const historyEmpty = document.querySelector("#history-empty");
+const storageUsedValue = document.querySelector("#storage-used");
+const storageTrack = document.querySelector("#storage-track");
+const storageFill = document.querySelector("#storage-fill");
 
 const MAX_UPLOAD_SIZE = 500 * 1024 * 1024;
+const STORAGE_LIMIT = 2 * 1024 * 1024 * 1024;
 let privateKey = "";
 let selectedFiles = [];
 let selectedFolder = false;
@@ -106,6 +110,45 @@ themeButton.addEventListener("click", () => {
 
 function setAccountName(name) {
   accountName.textContent = name;
+}
+
+function setStorageUsage(bytes) {
+  const numericBytes = Number(bytes);
+  const usedBytes = Number.isFinite(numericBytes) ? Math.max(0, numericBytes) : 0;
+  const percentage = Math.min((usedBytes / STORAGE_LIMIT) * 100, 100);
+  const formattedUsage = formatBytes(usedBytes);
+  const quotaText = `${formattedUsage} / 2 gb`;
+  const usageLabel = `${formattedUsage} of 2 gb used`;
+
+  storageUsedValue.textContent = formattedUsage;
+  storageUsedValue.dataset.quota = quotaText;
+  storageUsedValue.setAttribute("aria-label", usageLabel);
+  storageTrack.setAttribute("aria-valuenow", String(Math.min(usedBytes, STORAGE_LIMIT)));
+  storageTrack.setAttribute("aria-valuetext", usageLabel);
+  storageFill.style.width = `${percentage}%`;
+  storageFill.className = "storage-fill";
+
+  if (percentage >= 90) {
+    storageFill.classList.add("is-critical");
+  } else if (percentage >= 80) {
+    storageFill.classList.add("is-high");
+  } else if (percentage >= 70) {
+    storageFill.classList.add("is-warning");
+  }
+}
+
+async function refreshStorageUsage() {
+  if (!privateKey) {
+    setStorageUsage(0);
+    return;
+  }
+
+  try {
+    const result = await readJson(await fetch(`/identity/me?privateKey=${encodeURIComponent(privateKey)}`));
+    setStorageUsage(result.storageUsed);
+  } catch (error) {
+    console.error("failed to refresh storage usage", error);
+  }
 }
 
 function setPrivateKey(key, blurred = true) {
@@ -173,6 +216,7 @@ async function createAccount() {
   localStorage.setItem("parcelPrivateKey", privateKey);
   setAccountName(result.publicName);
   setProfilePictureById(result.pfpId);
+  setStorageUsage(result.storageUsed);
   return result;
 }
 
@@ -186,6 +230,7 @@ async function loadAccount() {
       setPrivateKey(savedKey);
       setAccountName(result.publicName);
       setProfilePictureById(result.pfpId);
+      setStorageUsage(result.storageUsed);
       if (result.banned === true) showBannedPopup();
       return;
     }
@@ -195,11 +240,13 @@ async function loadAccount() {
   setPrivateKey("");
   setAccountName("login");
   setProfilePictureById("default");
+  setStorageUsage(0);
 }
 
 function openAccount() {
   accountPopover.hidden = false;
   accountButton.setAttribute("aria-expanded", "true");
+  refreshStorageUsage();
 }
 
 function closeAccount() {
@@ -464,6 +511,7 @@ loginForm.addEventListener("submit", async (event) => {
     localStorage.setItem("parcelPrivateKey", privateKey);
     setAccountName(result.publicName);
     setProfilePictureById(result.pfpId);
+    setStorageUsage(result.storageUsed);
     if (result.banned === true) showBannedPopup();
     finishAuthentication();
   } catch (error) {
@@ -587,6 +635,7 @@ logoutButton.addEventListener("click", async () => {
   setPrivateKey("");
   setAccountName("login");
   setProfilePictureById("default");
+  setStorageUsage(0);
 });
 
 keyReveal.addEventListener("click", () => {
@@ -609,9 +658,15 @@ copyKeyButton.addEventListener("click", async () => {
 });
 
 function formatBytes(bytes) {
-  if (bytes < 1024) return `${bytes} b`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} kb`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} mb`;
+  const value = Number(bytes);
+  const megabyte = 1024 * 1024;
+  const gigabyte = 1024 * megabyte;
+
+  if (!Number.isFinite(value) || value <= 0) return "0 b";
+  if (value < 1024) return `${Math.round(value)} b`;
+  if (value < megabyte) return `${Math.round(value / 1024)} kb`;
+  if (value < gigabyte) return `${(value / megabyte).toFixed(1)} mb`;
+  return `${(value / gigabyte).toFixed(1)} gb`;
 }
 
 function getFileCategory(mimeType = "", fileName = "") {
@@ -937,6 +992,7 @@ uploadButton.addEventListener("click", async () => {
     const errorMessage = uploadErrors.filter(Boolean).join(" · ") || preparationError?.message || uploadStatus.textContent;
     showPopup(errorMessage, 4200, "fa-solid fa-triangle-exclamation");
   }
+  await refreshStorageUsage();
   await loadHistory();
 });
 

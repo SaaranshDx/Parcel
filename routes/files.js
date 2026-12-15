@@ -4,6 +4,7 @@ const saveFile = require("../utils/saveFile");
 const loadFileMeta = require("../utils/loadFileMeta")
 const getFilePathFromId = require("../utils/getFilePathFromId");
 
+
 router.get("/", (req, res) => {
   res.status(200).json({success: true, message: "this is a message from the files route this XIIV"})
 });
@@ -11,6 +12,8 @@ router.get("/", (req, res) => {
 const upload = require("../middleware/upload");
 const {getHistoryFromKey, getPlatformWideHistory} = require("../utils/getHistoryFromKey");
 const deleteFile = require("../utils/deleteFile");
+const canUpload = require("../utils/canUpload");
+const { getUserByPrivateKey } = require("../utils/users");
 
 router.post("/upload", upload.single("file"), async (req, res) => {
   if (!req.file) {
@@ -20,7 +23,27 @@ router.post("/upload", upload.single("file"), async (req, res) => {
   if (!privateKey) {
     return res.status(400).json({success: false, message: "uhh u forgot ur keys sir!"})
   }
+  const fileSize = req.file.size;
+
   try {
+    const user = await getUserByPrivateKey(privateKey);
+    const userId = user?.id;
+
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "ur creds (privateKey) is cooked packit up bruh"
+      });
+    }
+
+    const canUploadRes = await canUpload(userId, fileSize)
+    if (!canUploadRes) {
+      return res.status(413).json({
+        success: false,
+        reachedQuota: true,
+        message: "you have reached your storage limit, its over gng packup",
+      })
+    }
     const result = await saveFile(req.file, privateKey);
     return res.status(201).json(result);
   } catch (error) {
