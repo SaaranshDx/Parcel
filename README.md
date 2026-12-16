@@ -1,5 +1,10 @@
 # Parcel
-File sharing for everyone (or sm)
+## File sharing for everyone (or something)
 
-Parcel is a free to use file sharing app which would let you share files ore something idkf
-check it out: https://parce.ghostdrop.qzz.io
+parcel is a simple file sharing service where you can just upload your files and share it i think something like that
+
+checkout: https://parcel.ghostdrop.qzz.io
+
+## api docs
+
+yeah i would add them sometime soon
