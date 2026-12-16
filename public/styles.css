@@ -808,6 +808,7 @@ button:disabled {
 }
 
 .file-url {
+  display: block;
   min-width: 0;
   flex: 1;
   overflow: hidden;
