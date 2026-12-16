@@ -26,6 +26,8 @@ const closeNotificationsButton = document.querySelector("#close-notifications");
 const accountName = document.querySelector("#account-name");
 const themeButton = document.querySelector("#theme-button");
 const themeIcon = document.querySelector("#theme-icon");
+const drawerThemeButton = document.querySelector("#drawer-theme-button");
+const drawerThemeIcon = document.querySelector("#drawer-theme-icon");
 const logoutButton = document.querySelector("#logout-button");
 const changePfpButton = document.querySelector("#change-pfp-button");
 const rotateKeyButton = document.querySelector("#rotate-key-button");
@@ -66,6 +68,12 @@ const historyEmpty = document.querySelector("#history-empty");
 const storageUsedValue = document.querySelector("#storage-used");
 const storageTrack = document.querySelector("#storage-track");
 const storageFill = document.querySelector("#storage-fill");
+const uploadPanel = document.querySelector("#upload-panel");
+const historyPanel = document.querySelector("#history-panel");
+const mobileUploadButton = document.querySelector("#mobile-upload-button");
+const closeUploadButton = document.querySelector("#close-upload");
+const drawerBackdrop = document.querySelector("#drawer-backdrop");
+const mobileViewport = window.matchMedia("(max-width: 600px)");
 
 const MAX_UPLOAD_SIZE = 500 * 1024 * 1024;
 const STORAGE_LIMIT = 2 * 1024 * 1024 * 1024;
@@ -112,18 +120,26 @@ function applyTheme(isDark) {
   document.body.classList.toggle("dark", isDark);
   themeIcon.classList.toggle("fa-sun", !isDark);
   themeIcon.classList.toggle("fa-moon", isDark);
+  drawerThemeIcon.classList.toggle("fa-sun", !isDark);
+  drawerThemeIcon.classList.toggle("fa-moon", isDark);
   const label = isDark ? "switch to light mode" : "switch to dark mode";
   themeButton.setAttribute("aria-label", label);
   themeButton.setAttribute("title", label);
+  drawerThemeButton.setAttribute("aria-label", label);
+  drawerThemeButton.setAttribute("title", label);
+  drawerThemeButton.querySelector("span").textContent = isDark ? "switch to light mode" : "switch to dark mode";
 }
 
 const savedTheme = localStorage.getItem("parcelTheme");
 applyTheme(savedTheme ? savedTheme === "dark" : true);
-themeButton.addEventListener("click", () => {
+function toggleTheme() {
   const isDark = !document.body.classList.contains("dark");
   applyTheme(isDark);
   localStorage.setItem("parcelTheme", isDark ? "dark" : "light");
-});
+}
+
+themeButton.addEventListener("click", toggleTheme);
+drawerThemeButton.addEventListener("click", toggleTheme);
 
 function setAccountName(name) {
   accountName.textContent = name;
@@ -180,6 +196,7 @@ function finishAuthentication() {
   authenticationResolve = null;
   authenticationPromise = null;
   resolve?.();
+  if (privateKey && isMobileViewport()) loadHistory();
 }
 
 function requestAuthentication() {
@@ -261,14 +278,114 @@ async function loadAccount() {
 }
 
 function openAccount() {
+  closeNotifications();
   accountPopover.hidden = false;
   accountButton.setAttribute("aria-expanded", "true");
+  updateDrawerBackdrop();
   refreshStorageUsage();
 }
 
 function closeAccount() {
   accountPopover.hidden = true;
   accountButton.setAttribute("aria-expanded", "false");
+  updateDrawerBackdrop();
+}
+
+function isMobileViewport() {
+  return mobileViewport.matches;
+}
+
+function updateDrawerBackdrop() {
+  const drawerOpen = isMobileViewport() && (!accountPopover.hidden || !notificationPopover.hidden);
+  drawerBackdrop.hidden = !drawerOpen;
+  document.body.classList.toggle("drawer-open", drawerOpen);
+}
+
+function openUploadDrawer() {
+  if (!isMobileViewport()) {
+    document.querySelector('.tab[data-tab="upload"]')?.click();
+    return;
+  }
+
+  closeAccount();
+  closeNotifications();
+  uploadPanel.hidden = false;
+  uploadPanel.classList.add("mobile-drawer-open");
+}
+
+function closeUploadDrawer() {
+  uploadPanel.classList.remove("mobile-drawer-open");
+  if (isMobileViewport()) uploadPanel.hidden = true;
+}
+
+function syncResponsiveLayout() {
+  if (isMobileViewport()) {
+    historyPanel.hidden = false;
+    if (!uploadPanel.classList.contains("mobile-drawer-open")) uploadPanel.hidden = true;
+    updateDrawerBackdrop();
+    return;
+  }
+
+  closeUploadDrawer();
+  uploadPanel.hidden = document.querySelector('.tab[data-tab="upload"]')?.classList.contains("is-active") !== true;
+  historyPanel.hidden = document.querySelector('.tab[data-tab="history"]')?.classList.contains("is-active") !== true;
+  updateDrawerBackdrop();
+}
+
+function enableDrawerSwipe(handle, closeDrawer) {
+  const drawer = handle.parentElement;
+  let pointerId = null;
+  let startY = 0;
+
+  handle.addEventListener("pointerdown", (event) => {
+    if (!isMobileViewport()) return;
+
+    pointerId = event.pointerId;
+    startY = event.clientY;
+    drawer.classList.add("drawer-swipe-target");
+    drawer.style.transition = "none";
+    handle.setPointerCapture?.(pointerId);
+    event.preventDefault();
+  });
+
+  handle.addEventListener("pointermove", (event) => {
+    if (event.pointerId !== pointerId) return;
+
+    const offset = Math.max(0, event.clientY - startY);
+    drawer.style.transform = `translateY(${offset}px)`;
+    if (offset > 0) event.preventDefault();
+  });
+
+  const finishSwipe = (event) => {
+    if (event.pointerId !== pointerId) return;
+
+    const offset = Math.max(0, event.clientY - startY);
+    pointerId = null;
+    handle.releasePointerCapture?.(event.pointerId);
+
+    if (offset > Math.min(120, drawer.offsetHeight * 0.2)) {
+      drawer.style.transition = "transform 160ms ease";
+      drawer.style.transform = `translateY(${drawer.offsetHeight}px)`;
+      window.setTimeout(() => {
+        closeDrawer();
+        drawer.style.transition = "";
+        drawer.style.transform = "";
+        drawer.classList.remove("drawer-swipe-target");
+      }, 160);
+      return;
+    }
+
+    drawer.style.transition = "transform 180ms ease";
+    drawer.style.transform = "translateY(0)";
+    window.setTimeout(() => {
+      drawer.style.transition = "";
+      drawer.style.transform = "";
+      drawer.classList.remove("drawer-swipe-target");
+    }, 180);
+  };
+
+  handle.addEventListener("pointerup", finishSwipe);
+  handle.addEventListener("pointercancel", finishSwipe);
 }
 
 function saveReadNotificationIds() {
@@ -375,11 +492,13 @@ function openNotifications() {
   closeAccount();
   notificationPopover.hidden = false;
   notificationButton.setAttribute("aria-expanded", "true");
+  updateDrawerBackdrop();
 }
 
 function closeNotifications() {
   notificationPopover.hidden = true;
   notificationButton.setAttribute("aria-expanded", "false");
+  updateDrawerBackdrop();
 }
 
 function renderPfpPicker() {
@@ -589,6 +708,16 @@ function showFilePopup(fileId, fileName, duration = 10000) {
   return dismiss;
 }
 
+document.querySelectorAll("[data-drawer-handle]").forEach((handle) => {
+  const drawer = handle.parentElement;
+  const closeDrawer = drawer === accountPopover
+    ? closeAccount
+    : drawer === notificationPopover
+      ? closeNotifications
+      : closeUploadDrawer;
+  enableDrawerSwipe(handle, closeDrawer);
+});
+
 notificationButton.addEventListener("click", () => {
   if (notificationPopover.hidden) {
     openNotifications();
@@ -598,6 +727,16 @@ notificationButton.addEventListener("click", () => {
 });
 
 closeNotificationsButton.addEventListener("click", closeNotifications);
+mobileUploadButton.addEventListener("click", openUploadDrawer);
+closeUploadButton.addEventListener("click", closeUploadDrawer);
+uploadPanel.addEventListener("click", (event) => {
+  if (event.target === uploadPanel) closeUploadDrawer();
+});
+drawerBackdrop.addEventListener("click", () => {
+  closeAccount();
+  closeNotifications();
+});
+mobileViewport.addEventListener("change", syncResponsiveLayout);
 
 accountButton.addEventListener("click", () => {
   if (!privateKey) {
@@ -635,6 +774,7 @@ document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
   closeAccount();
   closeNotifications();
+  closeUploadDrawer();
   closePfpPicker();
 });
 
@@ -1184,6 +1324,7 @@ uploadButton.addEventListener("click", async () => {
   }
   await refreshStorageUsage();
   await loadHistory();
+  closeUploadDrawer();
 });
 
 function formatDate(value) {
@@ -1310,8 +1451,12 @@ document.querySelectorAll(".tab").forEach((tab) => {
 document.querySelector("#refresh-history").addEventListener("click", loadHistory);
 
 loadNotifications();
+syncResponsiveLayout();
 
 loadAccount()
+  .then(() => {
+    if (privateKey && isMobileViewport()) return loadHistory();
+  })
   .catch((error) => {
     setAccountName("unavailable");
     uploadStatus.textContent = error.message;

@@ -6,6 +6,7 @@
     <title>parcel</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="mobile-overrides.css">
   </head>
   <body>
     <header class="topbar">
@@ -19,10 +20,12 @@
         <div class="notification-wrap">
           <button class="notification-button" id="notification-button" type="button" aria-expanded="false" aria-controls="notification-popover" aria-label="open notifications" title="open notifications">
             <i class="fa-solid fa-bell" aria-hidden="true"></i>
+
             <span class="notification-count" id="notification-count" hidden aria-label="0 unread notifications">0</span>
           </button>
 
           <section class="notification-popover" id="notification-popover" hidden aria-labelledby="notification-heading">
+            <div class="drawer-handle" data-drawer-handle aria-hidden="true"></div>
             <div class="notification-popover-header">
               <h2 id="notification-heading">notifications</h2>
               <button class="sheet-close" id="close-notifications" type="button" aria-label="close notifications">
@@ -35,62 +38,67 @@
         </div>
 
         <div class="account-wrap">
-        <button class="account-pill" id="account-button" type="button" aria-expanded="false">
-          <img id="avatar" alt="account avatar">
-          <span id="account-name">loading</span>
-          <i class="account-chevron fa-solid fa-chevron-down" aria-hidden="true"></i>
-        </button>
+          <button class="account-pill" id="account-button" type="button" aria-expanded="false">
+            <img id="avatar" alt="account avatar">
+            <span id="account-name">loading</span>
+            <i class="account-chevron fa-solid fa-chevron-down" aria-hidden="true"></i>
+          </button>
 
-        <section class="account-popover" id="account-popover" hidden>
-          <button class="sheet-close" id="close-account" type="button" aria-label="close account menu">
-            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-          </button>
-          <span class="key-label">private key</span>
-          <div class="key-row">
-            <button class="key-reveal" id="key-reveal" type="button">
-              <strong id="private-key" class="is-blurred">loading</strong>
+          <section class="account-popover" id="account-popover" hidden>
+            <div class="drawer-handle" data-drawer-handle aria-hidden="true"></div>
+            <button class="sheet-close" id="close-account" type="button" aria-label="close account menu">
+              <i class="fa-solid fa-xmark" aria-hidden="true"></i>
             </button>
-            <button class="copy-button" id="copy-key" type="button" aria-label="copy private key" title="copy private key">
-              <i class="fa-solid fa-copy" aria-hidden="true"></i>
+            <span class="key-label">private key</span>
+            <div class="key-row">
+              <button class="key-reveal" id="key-reveal" type="button">
+                <strong id="private-key" class="is-blurred">loading</strong>
+              </button>
+              <button class="copy-button" id="copy-key" type="button" aria-label="copy private key" title="copy private key">
+                <i class="fa-solid fa-copy" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="storage-quota">
+              <div class="storage-quota-header">
+                <span class="storage-label">storage used</span>
+                <span
+                  class="storage-used"
+                  id="storage-used"
+                  tabindex="0"
+                  data-quota="0 b / 2 gb"
+                  aria-label="0 b of 2 gb used"
+                >0 b</span>
+              </div>
+              <div
+                class="storage-track"
+                id="storage-track"
+                role="progressbar"
+                aria-label="file storage usage"
+                aria-valuemin="0"
+                aria-valuemax="2147483648"
+                aria-valuenow="0"
+                aria-valuetext="0 b of 2 gb used"
+              >
+                <div class="storage-fill" id="storage-fill"></div>
+              </div>
+            </div>
+            <button class="change-pfp-button" id="change-pfp-button" type="button">
+              <i class="fa-solid fa-image" aria-hidden="true"></i>
+              change profile picture
             </button>
-          </div>
-          <div class="storage-quota">
-            <div class="storage-quota-header">
-              <span class="storage-label">storage used</span>
-              <span
-                class="storage-used"
-                id="storage-used"
-                tabindex="0"
-                data-quota="0 b / 2 gb"
-                aria-label="0 b of 2 gb used"
-              >0 b</span>
-            </div>
-            <div
-              class="storage-track"
-              id="storage-track"
-              role="progressbar"
-              aria-label="file storage usage"
-              aria-valuemin="0"
-              aria-valuemax="2147483648"
-              aria-valuenow="0"
-              aria-valuetext="0 b of 2 gb used"
-            >
-              <div class="storage-fill" id="storage-fill"></div>
-            </div>
-          </div>
-          <button class="change-pfp-button" id="change-pfp-button" type="button">
-            <i class="fa-solid fa-image" aria-hidden="true"></i>
-            change profile picture
-          </button>
-          <button class="rotate-key-button" id="rotate-key-button" type="button">
-            <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i>
-            rotate private key
-          </button>
-          <button class="logout-button" id="logout-button" type="button">
-            <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
-            logout
-          </button>
-        </section>
+            <button class="rotate-key-button" id="rotate-key-button" type="button">
+              <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i>
+              rotate private key
+            </button>
+            <button class="logout-button" id="logout-button" type="button">
+              <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+              logout
+            </button>
+            <button class="drawer-theme-button" id="drawer-theme-button" type="button" aria-label="switch to light mode" title="switch to light mode">
+              <i id="drawer-theme-icon" class="fa-solid fa-moon" aria-hidden="true"></i>
+              <span>switch theme</span>
+            </button>
+          </section>
         </div>
       </div>
     </header>
@@ -103,7 +111,13 @@
 
       <section class="tab-panel" id="upload-panel">
         <div class="upload-card">
-          <h1>upload files</h1>
+          <div class="drawer-handle" data-drawer-handle aria-hidden="true"></div>
+          <div class="upload-card-heading">
+            <h1>upload files</h1>
+            <button class="sheet-close upload-close" id="close-upload" type="button" aria-label="close upload drawer">
+              <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+          </div>
           <div class="drop-overlay" id="drop-overlay" hidden aria-hidden="true">
             <div class="drop-overlay-content">
               <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
@@ -116,8 +130,14 @@
             <span>or</span>
             <span>paste files anywhere</span>
             <div class="upload-actions">
-              <button class="button button-dark" id="upload-btn" type="button">choose files</button>
-              <button class="button button-light" id="folder-btn" type="button">choose folder</button>
+              <button class="button button-dark" id="upload-btn" type="button">
+                <i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i>
+                choose files
+              </button>
+              <button class="button button-light" id="folder-btn" type="button">
+                <i class="fa-solid fa-folder-open" aria-hidden="true"></i>
+                choose folder
+              </button>
             </div>
             <input type="file" id="file-input" multiple hidden>
             <input type="file" id="folder-input" webkitdirectory directory hidden>
@@ -150,6 +170,11 @@
       <a href="https://github.com/SaaranshDx/Parcel.git">source</a>
       <a href="/admin/index.html">admin</a>
     </footer>
+
+    <button class="mobile-upload-button" id="mobile-upload-button" type="button" aria-label="open upload drawer" title="upload files">
+      <i class="fa-solid fa-plus" aria-hidden="true"></i>
+    </button>
+    <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
 
     <section class="action-sheet auth-sheet" id="auth-sheet" hidden>
       <div class="action-sheet-header">
