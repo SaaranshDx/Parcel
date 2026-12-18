@@ -105,11 +105,11 @@ router.delete("/delete", async (req, res) => {
 
 router.get("/history", async (req, res) => {
   try {
-    const privateKey = req.query.privateKey;
+    const { privateKey, path } = req.query;
     if (!privateKey) {
       return res.status(400).json({success: false, message: "computah cant detect ur token"})
     }
-    const result = await getHistoryFromKey(privateKey);
+    const result = await getHistoryFromKey(privateKey, path);
 
     if (!result.success) {
       return res.status(401).json(result);
