@@ -1,5 +1,6 @@
 const path = require("node:path");
 const fs = require("node:fs/promises");
+const mime = require('mime-types');
 
 const getNameFromPrivateKey = require("./getNameFromPrivateKey");
 const readUploadIndex = require("./readUploadIndex");
@@ -26,7 +27,8 @@ async function getHistoryFromKey(privateKey, DataPath) {
     result.push({
       name: entry,
       path: path.join(responseDataPath, entry),
-      type: s.isDirectory() ? "dir" : "file"
+      type: s.isDirectory() ? "dir" : "file",
+      mimeType: mime.lookup(entry)
     })
   }
   return { success: true, message: "there you go ur data", entries: result }
