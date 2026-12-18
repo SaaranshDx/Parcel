@@ -1,54 +1,53 @@
 const path = require("node:path");
 const fs = require("node:fs/promises");
-const mime = require('mime-types');
+const mime = require("mime-types");
 
 const getNameFromPrivateKey = require("./getNameFromPrivateKey");
 const readUploadIndex = require("./readUploadIndex");
 
-async function getHistoryFromKey(privateKey, DataPath) {
+async function getHistoryFromKey(privateKey, DataPath = "") {
   try {
-    const userName = await getNameFromPrivateKey(privateKey);
+    const userId = await getNameFromPrivateKey(privateKey);
+    if (!userId) return { success: false, message: "invalid token" };
 
-    if (!userName) {
-      return {
-        success: false,
-        message: "inwalidh tokwen"
-      };
+    const userRoot = path.resolve(__dirname, "..", "upload", userId);
+    const virtualPath = String(DataPath || "").replace(/\\\\/g, "/");
+    const requestedPath = path.resolve(userRoot, virtualPath);
+    const relative = path.relative(userRoot, requestedPath);
+    if (relative.startsWith("..") || path.isAbsolute(relative)) {
+      return { success: false, message: "invalid path" };
     }
-  const UserDataPath = path.join(__dirname, "..", "upload", userName, DataPath ?? "");
-  const responseDataPath = path.join(DataPath ?? "");
-  const userDataEntries = await fs.readdir(UserDataPath);
 
-  const result = [];
-
-  for (const entry of userDataEntries) {
-    const userDataEntryPath = path.join(UserDataPath, entry);
-    const s = await fs.lstat(userDataEntryPath);
-    result.push({
-      name: entry,
-      path: path.join(responseDataPath, entry),
-      type: s.isDirectory() ? "dir" : "file",
-      mimeType: mime.lookup(entry),
-      modifiedAt: s.mtime.toISOString()
-    })
-  }
-  return { success: true, message: "there you go ur data", entries: result }
+    const entries = await fs.readdir(requestedPath);
+    const result = [];
+    for (const entry of entries) {
+      if (entry === "meta.json") continue;
+      const fullPath = path.join(requestedPath, entry);
+      const stats = await fs.lstat(fullPath);
+      if (stats.isSymbolicLink()) continue;
+      if (!stats.isFile() && !stats.isDirectory()) continue;
+      result.push({
+        name: entry,
+        path: path.posix.join(relative.split(path.sep).join("/"), entry),
+        type: stats.isDirectory() ? "dir" : "file",
+        ...(stats.isFile() ? { size: stats.size, mimeType: mime.lookup(entry) || "application/octet-stream" } : {}),
+        modifiedAt: stats.mtime.toISOString()
+      });
+    }
+    return { success: true, message: "there you go ur data", entries: result };
   } catch (error) {
     console.log(error);
-    return {success: false, message: "uhh somethin is fucked"};
+    return { success: false, message: error.code === "ENOENT" ? "folder not found" : "uhh somethin is fucked" };
   }
-
 }
 
 async function getPlatformWideHistory(adminKey) {
   try {
-    // just dump the fucking index of uploads
-    const h = await readUploadIndex();
-    return h
+    return await readUploadIndex();
   } catch (error) {
-    console.log(error)
-    return {success: false, message: "some issue occued tryna read ur hiswy", history: undefined}
+    console.log(error);
+    return { success: false, message: "some issue occued tryna read ur hiswy", history: undefined };
   }
 }
 
-module.exports = {getHistoryFromKey, getPlatformWideHistory}
+module.exports = { getHistoryFromKey, getPlatformWideHistory };
