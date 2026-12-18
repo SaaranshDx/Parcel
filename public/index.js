@@ -1285,7 +1285,7 @@ uploadButton.addEventListener("click", async () => {
   const uploadedFiles = [];
   let filesToUpload = selectedFiles;
 
-  if (selectedFolder || selectedFiles.length > 1) {
+  if (selectedFolder) {
     uploadStatus.textContent = `zipping ${selectedFiles.length} files`;
     try {
       filesToUpload = [await zipFiles(selectedFiles)];
