@@ -65,6 +65,9 @@ const uploadButton = document.querySelector("#upload-submit");
 const uploadStatus = document.querySelector("#upload-status");
 const historyList = document.querySelector("#history-list");
 const historyEmpty = document.querySelector("#history-empty");
+const breadcrumbs = document.querySelector("#breadcrumbs");
+const browserCount = document.querySelector("#browser-count");
+const browserUpload = document.querySelector("#browser-upload");
 const storageUsedValue = document.querySelector("#storage-used");
 const storageTrack = document.querySelector("#storage-track");
 const storageFill = document.querySelector("#storage-fill");
@@ -80,6 +83,9 @@ const STORAGE_LIMIT = 2 * 1024 * 1024 * 1024;
 let privateKey = "";
 let selectedFiles = [];
 let selectedFolder = false;
+let currentDirectory = "";
+let pendingMove = null;
+let openContextMenu = null;
 let authenticationResolve = null;
 let authenticationPromise = null;
 let backupResolve = null;
@@ -1273,7 +1279,7 @@ async function zipFiles(files) {
 async function uploadFile(file) {
   const formData = new FormData();
   formData.append("file", file, file.name);
-  const url = `/files/upload?privateKey=${encodeURIComponent(privateKey)}`;
+  const url = `/files/upload?privateKey=${encodeURIComponent(privateKey)}&dir=${encodeURIComponent(currentDirectory)}`;
   return readJson(await fetch(url, { method: "POST", body: formData }));
 }
 
@@ -1289,7 +1295,7 @@ uploadButton.addEventListener("click", async () => {
   const uploadedFiles = [];
   let filesToUpload = selectedFiles;
 
-  if (!selectedFolder && selectedFiles.length > 1) {
+  if (selectedFolder || selectedFiles.length > 1) {
     uploadStatus.textContent = `zipping ${selectedFiles.length} files`;
     try {
       filesToUpload = [await zipFiles(selectedFiles)];
@@ -1544,41 +1550,13 @@ async function loadHistory() {
   }
 }
 
-async function deleteUpload(fileId, fileName) {
-  const confirmed = await requestConfirmation(
-    "delete file",
-    `delete ${fileName}? this cannot be undone.`,
-    "delete"
-  );
-  if (!confirmed) return;
-
-  try {
-    await readJson(await fetch(`/files/delete?privateKey=${encodeURIComponent(privateKey)}&fileId=${encodeURIComponent(fileId)}`, { method: "DELETE" }));
-    showPopup("deleted", 2200, "fa-solid fa-trash");
-    await loadHistory();
-  } catch (error) {
-    showPopup(error.message, 4200, "fa-solid fa-triangle-exclamation");
-  }
-}
-
-document.querySelectorAll(".tab").forEach((tab) => {
-  tab.addEventListener("click", async () => {
-    document.querySelectorAll(".tab").forEach((item) => item.classList.remove("is-active"));
-    tab.classList.add("is-active");
-    document.querySelector("#upload-panel").hidden = tab.dataset.tab !== "upload";
-    document.querySelector("#history-panel").hidden = tab.dataset.tab !== "history";
-    if (tab.dataset.tab === "history") await loadHistory();
-  });
-});
-
-document.querySelector("#refresh-history").addEventListener("click", loadHistory);
 
 loadNotifications();
 syncResponsiveLayout();
 
 loadAccount()
   .then(() => {
-    if (privateKey && isMobileViewport()) return loadHistory();
+    if (privateKey) return loadHistory();
   })
   .catch((error) => {
     setAccountName("unavailable");
