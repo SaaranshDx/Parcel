@@ -2,6 +2,7 @@ const express = require("express");
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const mime = require("mime-types");
+const moveFileOrDir = require("../utils/moveFileOrDir");
 const router = express.Router();
 const saveFile = require("../utils/saveFile");
 const loadFileMeta = require("../utils/loadFileMeta")
@@ -54,6 +55,95 @@ router.post("/upload", upload.single("file"), async (req, res) => {
   }
 })
 
+router.patch("/move", async (req, res) => {
+  try {
+    const { privateKey, path: requestedPath, destination } = req.query;
+    if (
+      typeof privateKey !== "string" ||
+      typeof requestedPath !== "string" ||
+      typeof destination !== "string" ||
+      !requestedPath ||
+      !destination
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "privateKey, path, and destination are required"
+      });
+    }
+    const user = await getUserByPrivateKey(privateKey);
+    const userId = user?.id;
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "ur creds (privateKey) is cooked packit up bruh"
+      });
+    }
+    const userUploadPath = path.resolve(__dirname, "..", "upload", userId);
+    try {
+      const { src, dest } = await moveFileOrDir(userUploadPath, requestedPath, destination);
+      // Optionally update metadata/index if moving a fileId root
+      return res.status(200).json({ success: true, from: path.relative(userUploadPath, src), to: path.relative(userUploadPath, dest) });
+    } catch (error) {
+      if (error.code === "ENOENT") {
+        return res.status(404).json({ success: false, message: "the file or folder was not found" });
+      }
+      if (error.code === "EINVAL") {
+        return res.status(400).json({ success: false, message: "invalid path" });
+      }
+      console.error(error);
+      return res.status(500).json({ success: false, message: "failed to move file or folder" });
+    }
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ success: false, message: "failed to move file or folder" });
+  }
+});
+
+router.patch("/cut", async (req, res) => {
+  try {
+    const { privateKey, path: requestedPath, destination } = req.query;
+    if (
+      typeof privateKey !== "string" ||
+      typeof requestedPath !== "string" ||
+      typeof destination !== "string" ||
+      !requestedPath ||
+      !destination
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "privateKey, path, and destination are required"
+      });
+    }
+    const user = await getUserByPrivateKey(privateKey);
+    const userId = user?.id;
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "ur creds (privateKey) is cooked packit up bruh"
+      });
+    }
+    const userUploadPath = path.resolve(__dirname, "..", "upload", userId);
+    try {
+      const { src, dest } = await moveFileOrDir(userUploadPath, requestedPath, destination);
+      // Optionally update metadata/index if moving a fileId root
+      // For cut, move is sufficient (delete is implicit)
+      return res.status(200).json({ success: true, from: path.relative(userUploadPath, src), to: path.relative(userUploadPath, dest) });
+    } catch (error) {
+      if (error.code === "ENOENT") {
+        return res.status(404).json({ success: false, message: "the file or folder was not found" });
+      }
+      if (error.code === "EINVAL") {
+        return res.status(400).json({ success: false, message: "invalid path" });
+      }
+      console.error(error);
+      return res.status(500).json({ success: false, message: "failed to cut file or folder" });
+    }
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ success: false, message: "failed to cut file or folder" });
+  }
+});
+
 router.patch("/rename", async (req, res) => {
   try {
     const { privateKey, path: requestedPath, newName } = req.query;
@@ -70,7 +160,7 @@ router.patch("/rename", async (req, res) => {
     ) {
       return res.status(400).json({
         success: false,
-        message: "privateKey, path, and a valid newName are required"
+        message: "privateKey path and a valid new name is needed bruh "
       });
     }
 
@@ -79,7 +169,7 @@ router.patch("/rename", async (req, res) => {
     if (!userId) {
       return res.status(401).json({
         success: false,
-        message: "ur creds (privateKey) is cooked packit up bruh"
+        message: "ur creds is coked packit up bruh"
       });
     }
 
@@ -88,7 +178,6 @@ router.patch("/rename", async (req, res) => {
     const fileId = pathParts[0];
     let sourcePath = path.resolve(userUploadPath, requestedPath);
 
-    // Allow a file ID by itself and resolve its original filename from metadata.
     if (pathParts.length === 1) {
       const fileMeta = await loadFileMeta(fileId, userId);
       if (fileMeta.success && fileMeta.meta?.fileName) {
