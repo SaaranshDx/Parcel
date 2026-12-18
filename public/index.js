@@ -1337,97 +1337,207 @@ uploadButton.addEventListener("click", async () => {
   closeUploadDrawer();
 });
 
+
 function formatDate(value) {
   if (!value) return "";
   return new Date(value).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
 }
 
-function renderHistory(uploads) {
-  historyList.replaceChildren();
-  historyEmpty.hidden = uploads.length > 0;
+function normalizeVirtualPath(value) {
+  return String(value || "").replace(/\\\\/g, "/").split("/").filter(Boolean).join("/");
+}
 
-  uploads.forEach((upload) => {
-    const item = document.createElement("article");
-    item.className = "history-item";
+function joinVirtualPath(base, name) {
+  return [normalizeVirtualPath(base), normalizeVirtualPath(name)].filter(Boolean).join("/");
+}
 
-    const details = document.createElement("div");
-    const title = document.createElement("div");
-    title.className = "history-title";
-    const name = document.createElement("p");
-    name.className = "history-name";
-    name.textContent = upload.originalName || upload.fileId;
-    title.append(createFileIcon(upload.mimeType, upload.originalName), name);
-    const meta = document.createElement("p");
-    meta.className = "history-meta";
-    meta.textContent = `${formatBytes(upload.size || 0)}${upload.uploadedAt ? ` · ${formatDate(upload.uploadedAt)}` : ""}`;
-    details.append(title, meta);
+function renderBreadcrumbs() {
+  breadcrumbs.replaceChildren();
+  const root = document.createElement("button");
+  root.type = "button";
+  root.textContent = "My files";
+  root.addEventListener("click", () => navigateTo(""));
+  breadcrumbs.append(root);
+  let current = "";
+  for (const part of currentDirectory.split("/").filter(Boolean)) {
+    current = joinVirtualPath(current, part);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = part;
+    const destination = current;
+    button.addEventListener("click", () => navigateTo(destination));
+    const slash = document.createElement("span");
+    slash.textContent = "/";
+    breadcrumbs.append(slash, button);
+  }
+  const moveHere = document.createElement("button");
+  moveHere.type = "button";
+  moveHere.className = "paste-move-button";
+  moveHere.textContent = "Move here";
+  moveHere.hidden = !pendingMove;
+  moveHere.addEventListener("click", savePendingMove);
+  breadcrumbs.append(moveHere);
+}
 
-    const actions = document.createElement("div");
-    actions.className = "history-actions";
-    const relativePath = upload.path || [upload.fileId, upload.originalName]
-      .filter(Boolean)
-      .join("/");
-    const fileUrl = createFileUrl(relativePath);
-    const view = document.createElement("a");
-    view.href = fileUrl;
-    view.className = "history-view";
-    view.target = "_blank";
-    view.rel = "noopener noreferrer";
-    view.setAttribute("aria-label", "view file");
-    view.setAttribute("title", "view file");
-    view.innerHTML = '<i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>';
+function createPreview(entry, url) {
+  if (!entry.size || entry.size >= 10 * 1024 * 1024) return null;
+  const type = String(entry.mimeType || "").toLowerCase();
+  if (type.startsWith("image/") || /\\.(gif|png|jpe?g|webp|avif|bmp|svg)$/i.test(entry.name)) {
+    const image = document.createElement("img");
+    image.className = "file-preview";
+    image.loading = "lazy";
+    image.alt = entry.name;
+    image.src = url;
+    return image;
+  }
+  if (type.startsWith("video/") || /\\.(mp4|webm|mov|m4v|ogv)$/i.test(entry.name)) {
+    const video = document.createElement("video");
+    video.className = "file-preview";
+    video.src = url;
+    video.preload = "metadata";
+    video.muted = true;
+    video.playsInline = true;
+    video.controls = true;
+    return video;
+  }
+  return null;
+}
 
-    const download = document.createElement("a");
-    download.href = fileUrl;
-    download.className = "history-download";
-    download.setAttribute("download", upload.originalName || "file");
-    download.setAttribute("aria-label", "download file");
-    download.setAttribute("title", "download file");
-    download.innerHTML = '<i class="fa-solid fa-download" aria-hidden="true"></i>';
-    const copy = document.createElement("button");
-    copy.className = "history-copy";
-    copy.type = "button";
-    copy.setAttribute("aria-label", "copy file url");
-    copy.setAttribute("title", "copy file url");
-    copy.innerHTML = '<i class="fa-solid fa-link" aria-hidden="true"></i>';
-    copy.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(fileUrl);
-        copy.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i>';
-        copy.setAttribute("aria-label", "copied");
-        copy.setAttribute("title", "copied");
-        showPopup("copied", 1400, "fa-solid fa-copy");
-        window.setTimeout(() => {
-          copy.innerHTML = '<i class="fa-solid fa-link" aria-hidden="true"></i>';
-          copy.setAttribute("aria-label", "copy file url");
-          copy.setAttribute("title", "copy file url");
-        }, 1400);
-      } catch (error) {
-        showPopup("could not copy url", 3000, "fa-solid fa-triangle-exclamation");
-      }
+function createContextMenu(entry, entryPath, anchor) {
+  if (openContextMenu) openContextMenu.remove();
+  const menu = document.createElement("div");
+  menu.className = "file-context-menu";
+  const add = (label, icon, handler, disabled = false) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.disabled = disabled;
+    button.innerHTML = '<i class="fa-solid ' + icon + '" aria-hidden="true"></i><span></span>';
+    button.querySelector("span").textContent = label;
+    button.addEventListener("click", () => {
+      menu.remove();
+      openContextMenu = null;
+      if (handler) handler();
     });
-    const remove = document.createElement("button");
-    remove.className = "delete-button";
-    remove.type = "button";
-    remove.setAttribute("aria-label", "delete file");
-    remove.setAttribute("title", "delete file");
-    remove.innerHTML = '<i class="fa-solid fa-trash" aria-hidden="true"></i>';
-    remove.addEventListener("click", () => deleteUpload(upload.fileId, upload.originalName || upload.fileId));
-    actions.append(view, download, copy, remove);
-
-    item.append(details, actions);
-    historyList.append(item);
+    menu.append(button);
+  };
+  add("Rename", "fa-pen", async () => {
+    const name = window.prompt("Rename", entry.name);
+    if (!name || name.trim() === entry.name) return;
+    try {
+      await readJson(await fetch("/files/rename?" + new URLSearchParams({ privateKey, path: entryPath, newName: name.trim() }), { method: "PATCH" }));
+      await loadHistory();
+    } catch (error) { showPopup(error.message, 4000, "fa-solid fa-triangle-exclamation"); }
   });
+  add("Move", "fa-folder-open", () => {
+    pendingMove = { path: entryPath, name: entry.name };
+    renderBreadcrumbs();
+    showPopup("Navigate to the destination folder, then choose Move here.", 3500);
+  });
+  add("Cut", "fa-scissors", () => {
+    pendingMove = { path: entryPath, name: entry.name };
+    renderBreadcrumbs();
+    showPopup("Cut selected. Navigate to the destination and choose Move here.", 3500);
+  });
+  add("Delete", "fa-trash", null, true);
+  document.body.append(menu);
+  const rect = anchor.getBoundingClientRect();
+  menu.style.position = "fixed";
+  menu.style.top = Math.min(rect.bottom + 4, window.innerHeight - 180) + "px";
+  menu.style.left = Math.max(8, Math.min(rect.right - 190, window.innerWidth - 198)) + "px";
+  openContextMenu = menu;
+  setTimeout(() => {
+    const close = (event) => {
+      if (!menu.contains(event.target) && event.target !== anchor) {
+        menu.remove();
+        if (openContextMenu === menu) openContextMenu = null;
+        document.removeEventListener("pointerdown", close);
+      }
+    };
+    document.addEventListener("pointerdown", close);
+  }, 0);
+}
+
+async function savePendingMove() {
+  if (!pendingMove) return;
+  try {
+    await readJson(await fetch("/files/move?" + new URLSearchParams({
+      privateKey, path: pendingMove.path, destination: currentDirectory || "."
+    }), { method: "PATCH" }));
+    pendingMove = null;
+    await loadHistory();
+  } catch (error) { showPopup(error.message, 4000, "fa-solid fa-triangle-exclamation"); }
+}
+
+async function navigateTo(directory) {
+  currentDirectory = normalizeVirtualPath(directory);
+  await loadHistory();
+}
+
+function renderHistory(entries) {
+  historyList.replaceChildren();
+  const sorted = [...entries].sort((a, b) => {
+    const ad = a.type === "dir" || a.type === "directory";
+    const bd = b.type === "dir" || b.type === "directory";
+    if (ad !== bd) return ad ? -1 : 1;
+    return a.name.localeCompare(b.name, undefined, { sensitivity: "base", numeric: true });
+  });
+  historyEmpty.hidden = sorted.length > 0;
+  browserCount.textContent = sorted.length + (sorted.length === 1 ? " item" : " items");
+  renderBreadcrumbs();
+
+  for (const entry of sorted) {
+    const path = normalizeVirtualPath(entry.path || joinVirtualPath(currentDirectory, entry.name));
+    const directory = entry.type === "dir" || entry.type === "directory";
+    const url = directory ? "" : createFileUrl(path);
+    const card = document.createElement("article");
+    card.className = "history-item drive-file-card" + (directory ? " is-directory" : "");
+    if (directory) {
+      const folder = document.createElement("div");
+      folder.className = "folder-preview";
+      folder.innerHTML = '<i class="fa-solid fa-folder" aria-hidden="true"></i>';
+      card.append(folder);
+    } else {
+      const preview = createPreview(entry, url);
+      if (preview) card.append(preview);
+      else {
+        const fallback = document.createElement("div");
+        fallback.className = "file-fallback";
+        fallback.append(createFileIcon(entry.mimeType, entry.name));
+        card.append(fallback);
+      }
+    }
+    const footer = document.createElement("div");
+    footer.className = "drive-file-footer";
+    const name = document.createElement("button");
+    name.type = "button";
+    name.className = "drive-file-name";
+    name.textContent = entry.name;
+    name.title = entry.name;
+    name.addEventListener("click", () => directory ? navigateTo(path) : window.open(url, "_blank", "noopener,noreferrer"));
+    const meta = document.createElement("span");
+    meta.className = "history-meta";
+    meta.textContent = directory ? "Folder" : [formatBytes(entry.size || 0), formatDate(entry.modifiedAt)].filter(Boolean).join(" · ");
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "file-more";
+    more.setAttribute("aria-label", "More actions for " + entry.name);
+    more.innerHTML = '<i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>';
+    more.addEventListener("click", (event) => { event.stopPropagation(); createContextMenu(entry, path, more); });
+    footer.append(name, meta, more);
+    card.append(footer);
+    historyList.append(card);
+  }
 }
 
 async function loadHistory() {
   if (!await ensureAuthentication()) return;
-
   try {
-    const result = await readJson(await fetch(`/files/history?privateKey=${encodeURIComponent(privateKey)}`));
-    renderHistory(result.uploads || []);
+    const query = new URLSearchParams({ privateKey, path: currentDirectory });
+    const result = await readJson(await fetch("/files/history?" + query));
+    renderHistory(result.entries || []);
   } catch (error) {
     historyList.replaceChildren();
+    browserCount.textContent = "Could not load folder";
     historyEmpty.hidden = false;
     historyEmpty.textContent = error.message;
     showPopup(error.message, 4200, "fa-solid fa-triangle-exclamation");
