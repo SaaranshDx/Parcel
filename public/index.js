@@ -67,7 +67,6 @@ const historyList = document.querySelector("#history-list");
 const historyEmpty = document.querySelector("#history-empty");
 const breadcrumbs = document.querySelector("#breadcrumbs");
 const browserCount = document.querySelector("#browser-count");
-const browserUpload = document.querySelector("#browser-upload");
 const storageUsedValue = document.querySelector("#storage-used");
 const storageTrack = document.querySelector("#storage-track");
 const storageFill = document.querySelector("#storage-fill");
@@ -1400,6 +1399,60 @@ function createPreview(entry, url) {
   return null;
 }
 
+
+function requestInlineText(title, label, initialValue = "") {
+  return new Promise((resolve) => {
+    const overlay = document.createElement("div");
+    overlay.className = "inline-dialog-backdrop";
+    const dialog = document.createElement("form");
+    dialog.className = "inline-dialog";
+    dialog.setAttribute("role", "dialog");
+    dialog.setAttribute("aria-modal", "true");
+    const heading = document.createElement("h2");
+    heading.textContent = title;
+    const fieldLabel = document.createElement("label");
+    fieldLabel.textContent = label;
+    const input = document.createElement("input");
+    input.type = "text";
+    input.value = initialValue;
+    input.autocomplete = "off";
+    input.required = true;
+    const actions = document.createElement("div");
+    actions.className = "inline-dialog-actions";
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "button button-light";
+    cancel.textContent = "Cancel";
+    const submit = document.createElement("button");
+    submit.type = "submit";
+    submit.className = "button button-dark";
+    submit.textContent = "Save";
+    actions.append(cancel, submit);
+    dialog.append(heading, fieldLabel, input, actions);
+    overlay.append(dialog);
+    document.body.append(overlay);
+    const finish = (value) => {
+      overlay.remove();
+      document.removeEventListener("keydown", onKey);
+      resolve(value);
+    };
+    const onKey = (event) => {
+      if (event.key === "Escape") finish(null);
+    };
+    cancel.addEventListener("click", () => finish(null));
+    overlay.addEventListener("click", (event) => {
+      if (event.target === overlay) finish(null);
+    });
+    dialog.addEventListener("submit", (event) => {
+      event.preventDefault();
+      finish(input.value);
+    });
+    document.addEventListener("keydown", onKey);
+    input.focus();
+    input.select();
+  });
+}
+
 function createContextMenu(entry, entryPath, anchor) {
   if (openContextMenu) openContextMenu.remove();
   const menu = document.createElement("div");
@@ -1418,8 +1471,8 @@ function createContextMenu(entry, entryPath, anchor) {
     menu.append(button);
   };
   add("Rename", "fa-pen", async () => {
-    const name = window.prompt("Rename", entry.name);
-    if (!name || name.trim() === entry.name) return;
+    const name = await requestInlineText("Rename file", "Enter a new name", entry.name);
+    if (name === null || !name.trim() || name.trim() === entry.name) return;
     try {
       await readJson(await fetch("/files/rename?" + new URLSearchParams({ privateKey, path: entryPath, newName: name.trim() }), { method: "PATCH" }));
       await loadHistory();
@@ -1508,6 +1561,20 @@ function renderHistory(entries) {
     name.textContent = entry.name;
     name.title = entry.name;
     name.addEventListener("click", () => directory ? navigateTo(path) : window.open(url, "_blank", "noopener,noreferrer"));
+    if (directory) {
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.setAttribute("aria-label", "Open folder " + entry.name);
+      card.addEventListener("click", (event) => {
+        if (event.target.closest("button")) return;
+        navigateTo(path);
+      });
+      card.addEventListener("keydown", (event) => {
+        if (event.target !== card || !["Enter", " "].includes(event.key)) return;
+        event.preventDefault();
+        navigateTo(path);
+      });
+    }
     const meta = document.createElement("span");
     meta.className = "history-meta";
     meta.textContent = directory ? "Folder" : [formatBytes(entry.size || 0), formatDate(entry.modifiedAt)].filter(Boolean).join(" · ");
@@ -1540,7 +1607,6 @@ async function loadHistory() {
 
 
 document.querySelector("#refresh-history").addEventListener("click", loadHistory);
-browserUpload.addEventListener("click", openUploadDrawer);
 
 loadNotifications();
 syncResponsiveLayout();
