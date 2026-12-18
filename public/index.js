@@ -82,7 +82,7 @@ const STORAGE_LIMIT = 2 * 1024 * 1024 * 1024;
 let privateKey = "";
 let selectedFiles = [];
 let selectedFolder = false;
-let currentDirectory = "";
+let currentDirectory = normalizeVirtualPath(new URLSearchParams(window.location.search).get("path") || "");
 let pendingMove = null;
 let openContextMenu = null;
 let authenticationResolve = null;
@@ -1518,10 +1518,27 @@ async function savePendingMove() {
   } catch (error) { showPopup(error.message, 4000, "fa-solid fa-triangle-exclamation"); }
 }
 
+function updateDirectoryUrl(replace = false) {
+  const url = new URL(window.location.href);
+  if (currentDirectory) url.searchParams.set("path", currentDirectory);
+  else url.searchParams.delete("path");
+  if (replace) window.history.replaceState({ path: currentDirectory }, "", url);
+  else window.history.pushState({ path: currentDirectory }, "", url);
+}
+
 async function navigateTo(directory) {
-  currentDirectory = normalizeVirtualPath(directory);
+  const nextDirectory = normalizeVirtualPath(directory);
+  if (nextDirectory === currentDirectory) return;
+  currentDirectory = nextDirectory;
+  updateDirectoryUrl();
   await loadHistory();
 }
+
+window.addEventListener("popstate", async () => {
+  currentDirectory = normalizeVirtualPath(new URLSearchParams(window.location.search).get("path") || "");
+  pendingMove = null;
+  await loadHistory();
+});
 
 function renderHistory(entries) {
   historyList.replaceChildren();
@@ -1608,6 +1625,7 @@ async function loadHistory() {
 
 document.querySelector("#refresh-history").addEventListener("click", loadHistory);
 
+updateDirectoryUrl(true);
 loadNotifications();
 syncResponsiveLayout();
 
