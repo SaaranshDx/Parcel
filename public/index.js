@@ -308,11 +308,6 @@ function updateDrawerBackdrop() {
 }
 
 function openUploadDrawer() {
-  if (!isMobileViewport()) {
-    document.querySelector('.tab[data-tab="upload"]')?.click();
-    return;
-  }
-
   closeAccount();
   closeNotifications();
   uploadPanel.hidden = false;
@@ -321,20 +316,11 @@ function openUploadDrawer() {
 
 function closeUploadDrawer() {
   uploadPanel.classList.remove("mobile-drawer-open");
-  if (isMobileViewport()) uploadPanel.hidden = true;
+  uploadPanel.hidden = true;
 }
 
 function syncResponsiveLayout() {
-  if (isMobileViewport()) {
-    historyPanel.hidden = false;
-    if (!uploadPanel.classList.contains("mobile-drawer-open")) uploadPanel.hidden = true;
-    updateDrawerBackdrop();
-    return;
-  }
-
-  closeUploadDrawer();
-  uploadPanel.hidden = document.querySelector('.tab[data-tab="upload"]')?.classList.contains("is-active") !== true;
-  historyPanel.hidden = document.querySelector('.tab[data-tab="history"]')?.classList.contains("is-active") !== true;
+  if (!uploadPanel.classList.contains("mobile-drawer-open")) uploadPanel.hidden = true;
   updateDrawerBackdrop();
 }
 
