@@ -1717,3 +1717,82 @@ main .mobile-upload-button {
     gap: 10px;
   }
 }
+
+
+/* Plain column file browser. No preview tiles or card grid. */
+.history-list.file-grid,
+.history-list {
+  display: flex;
+  flex-direction: column;
+  align-content: stretch;
+  gap: 0;
+  overflow: visible;
+}
+.history-list > .file-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(130px, auto) 34px;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 11px 10px;
+  border: 0;
+  border-bottom: 1px solid #e5e5e2;
+  border-radius: 0;
+  background: transparent;
+}
+.history-list > .file-row:last-child { border-bottom: 0; }
+.file-row-identity {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+.file-row-identity > .file-icon {
+  flex: 0 0 24px;
+  width: 24px;
+  color: #687386;
+  font-size: 18px;
+  text-align: center;
+}
+.file-row-identity > .fa-folder { color: #8b9bb2; }
+.file-row-name {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  color: #202124;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.file-row-name:hover { text-decoration: underline; }
+.file-row-meta {
+  overflow: hidden;
+  color: #737984;
+  font-size: 12px;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.file-row .file-more { justify-self: end; }
+.file-row.is-directory { cursor: pointer; }
+.file-row:focus-visible { outline: 2px solid #527db4; outline-offset: -2px; }
+body.dark .history-list > .file-row { border-bottom-color: #383838; }
+body.dark .file-row-name { color: #eee; }
+body.dark .file-row-meta { color: #aaa; }
+body.dark .file-row-identity > .file-icon,
+body.dark .file-row-identity > .fa-folder { color: #aab6c8; }
+@media (max-width: 600px) {
+  .history-list > .file-row {
+    grid-template-columns: minmax(0, 1fr) 30px;
+    gap: 8px;
+    padding: 12px 4px;
+  }
+  .file-row-meta { display: none; }
+  .file-row-identity { gap: 10px; }
+}
