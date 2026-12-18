@@ -1653,3 +1653,26 @@ body.dark .inline-dialog input { border-color: #505966; background: #1b2028; col
 @media (max-width: 600px) {
   .mobile-upload-button { right: 18px; bottom: 18px; width: 54px; height: 54px; border-radius: 17px; }
 }
+
+
+/* Keep the upload action visible on desktop and mobile */
+main .mobile-upload-button {
+  display: grid !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: fixed !important;
+  right: 30px !important;
+  bottom: 30px !important;
+  z-index: 999 !important;
+  width: 62px;
+  height: 62px;
+  border: 0;
+  border-radius: 20px;
+  background: #d8e7ff;
+  color: #173b68;
+  box-shadow: 0 6px 24px #0003;
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  main .mobile-upload-button { right: 18px !important; bottom: 18px !important; }
+}
