@@ -3,7 +3,7 @@ const fs = require('node:fs/promises');
 const saveMeta = require('./saveMeta');
 const getNameFromPrivateKey = require('./getNameFromPrivateKey');
 
-async function saveFile(file, privateKey) {
+async function saveFile(file, privateKey, dir = "") {
   try {
     console.log(file);
 
@@ -16,15 +16,34 @@ async function saveFile(file, privateKey) {
         message: "we couldnt validate your credential u borked buddy"
       }
     }
-    const destination = path.join(
-      __dirname, '..', 'upload', userName, fileId, file.originalname
-    );
+    let safeDir = dir.replace(/^[\\/]+|[\\/]+$/g, "");
+    if (safeDir && /[<>:"|?*\u0000-\u001f]/.test(safeDir)) {
+      return { success: false, message: "invalid directory name" };
+    }
+    const baseDir = path.join(__dirname, '..', 'upload', userName, safeDir, fileId);
+    let destName = file.originalname;
+    let destination = path.join(baseDir, destName);
+
+    let counter = 1;
+    while (true) {
+      try {
+        await fs.access(destination);
+        const ext = path.extname(file.originalname);
+        const base = path.basename(file.originalname, ext);
+        destName = `${base} (${counter})${ext}`;
+        destination = path.join(baseDir, destName);
+        counter++;
+      } catch (e) {
+        if (e.code === "ENOENT") break;
+        throw e;
+      }
+    }
 
     await fs.mkdir(path.dirname(destination), { recursive: true });
     await fs.copyFile(source, destination);
 
     const metaData = {
-      originalName: file.originalname,
+      originalName: destName,
       size: file.size,
       mimeType: file.mimetype,
       storagePath: destination
@@ -40,7 +59,7 @@ async function saveFile(file, privateKey) {
       success: true,
       message: "file has been saved ahahah",
       fileId,
-      fileName: file.originalname
+      fileName: destName
     };
 
   } catch (error) {

@@ -23,6 +23,7 @@ router.post("/upload", upload.single("file"), async (req, res) => {
     return res.status(400).json({success: false, message: "why are you burining my bandwidth if u dont want upload yourfiles go hit cloudflare they got plenty of it"})
   }
   const privateKey = req.query.privateKey;
+  const dir = req.query.dir || "";
   if (!privateKey) {
     return res.status(400).json({success: false, message: "uhh u forgot ur keys sir!"})
   }
@@ -47,7 +48,7 @@ router.post("/upload", upload.single("file"), async (req, res) => {
         message: "you have reached your storage limit, its over gng packup",
       })
     }
-    const result = await saveFile(req.file, privateKey);
+    const result = await saveFile(req.file, privateKey, dir);
     return res.status(201).json(result);
   } catch (error) {
     console.log(error);
