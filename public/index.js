@@ -1548,9 +1548,10 @@ window.addEventListener("popstate", async () => {
 
 function renderHistory(entries) {
   historyList.replaceChildren();
-  const sorted = [...entries].sort((a, b) => {
-    return a.name.localeCompare(b.name, undefined, { sensitivity: "base", numeric: true });
-  });
+  historyList.classList.remove("file-grid");
+  const sorted = [...entries].sort((a, b) =>
+    a.name.localeCompare(b.name, undefined, { sensitivity: "base", numeric: true })
+  );
   historyEmpty.hidden = sorted.length > 0;
   browserCount.textContent = sorted.length + (sorted.length === 1 ? " item" : " items");
   renderBreadcrumbs();
@@ -1559,57 +1560,60 @@ function renderHistory(entries) {
     const path = normalizeVirtualPath(entry.path || joinVirtualPath(currentDirectory, entry.name));
     const directory = entry.type === "dir" || entry.type === "directory";
     const url = directory ? "" : createFileUrl(path);
-    const card = document.createElement("article");
-    card.className = "history-item drive-file-card" + (directory ? " is-directory" : "");
+    const row = document.createElement("article");
+    row.className = "history-item file-row" + (directory ? " is-directory" : "");
+
+    const identity = document.createElement("div");
+    identity.className = "file-row-identity";
+    const icon = directory
+      ? document.createElement("i")
+      : createFileIcon(entry.mimeType, entry.name);
     if (directory) {
-      const folder = document.createElement("div");
-      folder.className = "folder-preview";
-      folder.innerHTML = '<i class="fa-solid fa-folder" aria-hidden="true"></i>';
-      card.append(folder);
-    } else {
-      const preview = createPreview(entry, url);
-      if (preview) card.append(preview);
-      else {
-        const fallback = document.createElement("div");
-        fallback.className = "file-fallback";
-        fallback.append(createFileIcon(entry.mimeType, entry.name));
-        card.append(fallback);
-      }
+      icon.className = "fa-solid fa-folder file-icon";
+      icon.setAttribute("aria-hidden", "true");
     }
-    const footer = document.createElement("div");
-    footer.className = "drive-file-footer";
     const name = document.createElement("button");
     name.type = "button";
-    name.className = "drive-file-name";
+    name.className = "file-row-name";
     name.textContent = entry.name;
     name.title = entry.name;
-    name.addEventListener("click", () => directory ? navigateTo(path) : window.open(url, "_blank", "noopener,noreferrer"));
-    if (directory) {
-      card.tabIndex = 0;
-      card.setAttribute("role", "button");
-      card.setAttribute("aria-label", "Open folder " + entry.name);
-      card.addEventListener("click", (event) => {
-        if (event.target.closest("button")) return;
-        navigateTo(path);
-      });
-      card.addEventListener("keydown", (event) => {
-        if (event.target !== card || !["Enter", " "].includes(event.key)) return;
-        event.preventDefault();
-        navigateTo(path);
-      });
-    }
+    name.addEventListener("click", () =>
+      directory ? navigateTo(path) : window.open(url, "_blank", "noopener,noreferrer")
+    );
+    identity.append(icon, name);
+
     const meta = document.createElement("span");
-    meta.className = "history-meta";
-    meta.textContent = directory ? "Folder" : [formatBytes(entry.size || 0), formatDate(entry.modifiedAt)].filter(Boolean).join(" · ");
+    meta.className = "file-row-meta";
+    meta.textContent = directory
+      ? "Folder"
+      : [formatBytes(entry.size || 0), formatDate(entry.modifiedAt)].filter(Boolean).join(" · ");
+
     const more = document.createElement("button");
     more.type = "button";
     more.className = "file-more";
     more.setAttribute("aria-label", "More actions for " + entry.name);
     more.innerHTML = '<i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>';
-    more.addEventListener("click", (event) => { event.stopPropagation(); createContextMenu(entry, path, more); });
-    footer.append(name, meta, more);
-    card.append(footer);
-    historyList.append(card);
+    more.addEventListener("click", (event) => {
+      event.stopPropagation();
+      createContextMenu(entry, path, more);
+    });
+
+    row.append(identity, meta, more);
+    if (directory) {
+      row.tabIndex = 0;
+      row.setAttribute("role", "button");
+      row.setAttribute("aria-label", "Open folder " + entry.name);
+      row.addEventListener("click", (event) => {
+        if (event.target.closest("button")) return;
+        navigateTo(path);
+      });
+      row.addEventListener("keydown", (event) => {
+        if (event.target !== row || !["Enter", " "].includes(event.key)) return;
+        event.preventDefault();
+        navigateTo(path);
+      });
+    }
+    historyList.append(row);
   }
 }
 
