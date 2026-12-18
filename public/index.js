@@ -73,7 +73,6 @@ const storageFill = document.querySelector("#storage-fill");
 const uploadPanel = document.querySelector("#upload-panel");
 const historyPanel = document.querySelector("#history-panel");
 const mobileUploadButton = document.querySelector("#mobile-upload-button");
-const closeUploadButton = document.querySelector("#close-upload");
 const drawerBackdrop = document.querySelector("#drawer-backdrop");
 const mobileViewport = window.matchMedia("(max-width: 600px)");
 
@@ -726,9 +725,9 @@ notificationButton.addEventListener("click", () => {
 
 closeNotificationsButton.addEventListener("click", closeNotifications);
 mobileUploadButton.addEventListener("click", openUploadDrawer);
-closeUploadButton.addEventListener("click", closeUploadDrawer);
-uploadPanel.addEventListener("click", (event) => {
-  if (event.target === uploadPanel) closeUploadDrawer();
+document.addEventListener("click", (event) => {
+  if (uploadPanel.hidden || uploadPanel.contains(event.target) || mobileUploadButton.contains(event.target)) return;
+  closeUploadDrawer();
 });
 drawerBackdrop.addEventListener("click", () => {
   closeAccount();
