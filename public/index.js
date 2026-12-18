@@ -1081,7 +1081,7 @@ function readDroppedDirectory(directory) {
 function readDroppedFile(fileEntry) {
   return new Promise((resolve, reject) => {
     fileEntry.file((file) => {
-      const relativePath = String(fileEntry.fullPath || file.name).replace(/^\\/+/, "");
+      const relativePath = String(fileEntry.fullPath || file.name).replace(/^\/+/, "");
       try { Object.defineProperty(file, "webkitRelativePath", { value: relativePath }); } catch {}
       resolve(file);
     }, reject);
@@ -1472,9 +1472,6 @@ async function navigateTo(directory) {
 function renderHistory(entries) {
   historyList.replaceChildren();
   const sorted = [...entries].sort((a, b) => {
-    const ad = a.type === "dir" || a.type === "directory";
-    const bd = b.type === "dir" || b.type === "directory";
-    if (ad !== bd) return ad ? -1 : 1;
     return a.name.localeCompare(b.name, undefined, { sensitivity: "base", numeric: true });
   });
   historyEmpty.hidden = sorted.length > 0;
@@ -1540,6 +1537,9 @@ async function loadHistory() {
   }
 }
 
+
+document.querySelector("#refresh-history").addEventListener("click", loadHistory);
+browserUpload.addEventListener("click", openUploadDrawer);
 
 loadNotifications();
 syncResponsiveLayout();
