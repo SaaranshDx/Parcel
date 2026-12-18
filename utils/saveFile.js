@@ -12,7 +12,7 @@ async function saveFile(file, privateKey, dir = "") {
     }
 
     const userRoot = path.resolve(__dirname, "..", "upload", userId);
-    const normalizedDir = String(dir || "").replace(/\\/g, "/").replace(/^\\/+|\\/+$/g, "");
+    const normalizedDir = String(dir || "").replace(/\\/g, "/").replace(/^\/+|\/+$/g, "");
     if (normalizedDir.split("/").some(part => part === "." || part === "..") ||
         /[<>:"|?*\u0000-\u001f]/.test(normalizedDir)) {
       return { success: false, message: "invalid destination directory" };
