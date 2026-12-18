@@ -1678,7 +1678,6 @@ main .mobile-upload-button {
 }
 
 
-/* Keep the upload drawer close control visible on desktop and mobile. */
 #upload-panel .upload-card { position: relative; }
 #upload-panel .upload-card-heading { position: relative; padding-right: 36px; }
 #upload-panel .upload-close {
