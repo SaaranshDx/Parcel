@@ -11,7 +11,7 @@ async function getHistoryFromKey(privateKey, DataPath = "") {
     if (!userId) return { success: false, message: "invalid token" };
 
     const userRoot = path.resolve(__dirname, "..", "upload", userId);
-    const virtualPath = String(DataPath || "").replace(/\\\\/g, "/");
+    const virtualPath = String(DataPath || "").replace(/\\/g, "/");
     const requestedPath = path.resolve(userRoot, virtualPath);
     const relative = path.relative(userRoot, requestedPath);
     if (relative.startsWith("..") || path.isAbsolute(relative)) {
