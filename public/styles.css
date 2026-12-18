@@ -1676,3 +1676,31 @@ main .mobile-upload-button {
 @media (max-width: 600px) {
   main .mobile-upload-button { right: 18px !important; bottom: 18px !important; }
 }
+
+
+/* Keep the upload drawer close control visible on desktop and mobile. */
+#upload-panel .upload-card { position: relative; }
+#upload-panel .upload-card-heading { position: relative; padding-right: 36px; }
+#upload-panel .upload-close {
+  display: grid;
+  visibility: visible;
+  opacity: 1;
+  z-index: 2;
+  top: 22px;
+  right: 22px;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid #d8dce3;
+  border-radius: 50%;
+  background: #f4f6f9;
+  color: #4b5563;
+  font-size: 14px;
+  cursor: pointer;
+}
+#upload-panel .upload-close:hover { background: #e7ebf1; color: #111827; }
+body.dark #upload-panel .upload-close { border-color: #454d59; background: #29313d; color: #e5e7eb; }
+body.dark #upload-panel .upload-close:hover { background: #374151; color: #fff; }
+@media (max-width: 600px) {
+  #upload-panel .upload-close { top: 16px; right: 16px; }
+}
