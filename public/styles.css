@@ -1606,3 +1606,50 @@ body.dark .file-context-menu button:hover:not(:disabled) { background: #333; }
   .drive-file-footer { grid-template-columns: minmax(0, 1fr) 28px; }
   .drive-file-footer .history-meta { display: none; }
 }
+
+
+/* Shared floating upload action */
+.mobile-upload-button {
+  position: fixed;
+  right: 28px;
+  bottom: 28px;
+  z-index: 18;
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  border: 0;
+  border-radius: 18px;
+  background: #d8e7ff;
+  color: #173b68;
+  box-shadow: 0 5px 18px #0002;
+  font-size: 23px;
+  cursor: pointer;
+}
+.mobile-upload-button:hover { transform: translateY(-2px); box-shadow: 0 8px 22px #0003; }
+body.dark .mobile-upload-button { background: #d8e7ff; color: #173b68; }
+.drive-file-card.is-directory { cursor: pointer; }
+.drive-file-card.is-directory:focus-visible { outline: 2px solid #527db4; outline-offset: 3px; }
+.inline-dialog-backdrop {
+  position: fixed; inset: 0; z-index: 60; display: grid; place-items: center;
+  padding: 20px; background: #0006; backdrop-filter: blur(3px);
+}
+.inline-dialog {
+  width: min(420px, 100%); display: grid; gap: 14px; padding: 24px;
+  border: 1px solid #e1e4e8; border-radius: 16px; background: #fff;
+  color: #202124; box-shadow: 0 20px 60px #0003;
+}
+.inline-dialog h2 { margin: 0; font-size: 20px; font-weight: 600; }
+.inline-dialog label { font-size: 13px; color: #666; }
+.inline-dialog input {
+  width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid #c9ced6;
+  border-radius: 8px; background: #fff; color: #202124; font: inherit;
+}
+.inline-dialog input:focus { outline: 2px solid #7ca8df; border-color: transparent; }
+.inline-dialog-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 4px; }
+body.dark .inline-dialog { border-color: #444; background: #242a33; color: #f2f2f2; }
+body.dark .inline-dialog label { color: #aaa; }
+body.dark .inline-dialog input { border-color: #505966; background: #1b2028; color: #f2f2f2; }
+@media (max-width: 600px) {
+  .mobile-upload-button { right: 18px; bottom: 18px; width: 54px; height: 54px; border-radius: 17px; }
+}
