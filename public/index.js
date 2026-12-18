@@ -1080,7 +1080,11 @@ function readDroppedFile(fileEntry) {
   return new Promise((resolve, reject) => {
     fileEntry.file((file) => {
       const relativePath = String(fileEntry.fullPath || file.name).replace(/^\/+/, "");
-      try { Object.defineProperty(file, "webkitRelativePath", { value: relativePath }); } catch {}
+      // A file dropped by itself has a root-level fullPath too. Only preserve
+      // relative paths for files that actually came from a dropped directory.
+      if (relativePath.includes("/")) {
+        try { Object.defineProperty(file, "webkitRelativePath", { value: relativePath }); } catch {}
+      }
       resolve(file);
     }, reject);
   });
@@ -1128,7 +1132,10 @@ async function getDroppedFiles(dataTransfer) {
 function handleFiles(files, folderSelected = false) {
   const incomingFiles = Array.from(files);
   const oversizedFiles = incomingFiles.filter((file) => file.size > MAX_UPLOAD_SIZE);
-  selectedFolder = folderSelected || incomingFiles.some((file) => Boolean(file.webkitRelativePath));
+  selectedFolder = folderSelected || incomingFiles.some((file) => {
+    const relativePath = String(file.webkitRelativePath || "").replace(/^\/+/, "");
+    return relativePath.includes("/");
+  });
   selectedFiles = incomingFiles.filter((file) => file.size <= MAX_UPLOAD_SIZE);
   renderSelectedFiles();
   uploadStatus.textContent = selectedFiles.length
@@ -1319,7 +1326,7 @@ uploadButton.addEventListener("click", async () => {
   if (uploadedFiles.length) {
     const latest = uploadedFiles[uploadedFiles.length - 1];
     showFilePopup(
-      `${latest.result.fileId}/${latest.result.fileName || latest.file.name}`,
+      latest.result.path || `${latest.result.fileId}/${latest.result.fileName || latest.file.name}`,
       latest.result.fileName || latest.file.name
     );
   }
