@@ -1796,3 +1796,29 @@ body.dark .file-row-identity > .fa-folder { color: #aab6c8; }
   .file-row-meta { display: none; }
   .file-row-identity { gap: 10px; }
 }
+
+/* Center the upload result (QR/share) popup in the viewport. */
+.popup-region:has(.file-popup) {
+  top: 50%;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+}
+.file-popup {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 420px;
+}
+.file-url-row {
+  min-width: 0;
+  overflow: hidden;
+}
+.file-url {
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+@media (max-width: 600px) {
+  .popup-region:has(.file-popup) {
+    width: min(420px, calc(100vw - 24px));
+  }
+}
