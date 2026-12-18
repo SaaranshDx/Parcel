@@ -105,7 +105,10 @@ router.post("/pfp", async (req, res) => {
 
 router.get("/new", async (req, res) => {
   try {
-    const f = await registerNewUser(getRegistrationInfo(req));
+    const f = await registerNewUser(getRegistrationInfo(req), req.query.userId);
+    if (f === false) {
+      return res.status(409).json({success: false, message: "this username is alrdy taken :(("})
+    }
     console.log(f);
     return res.status(201).json(f);
   } catch (error) {

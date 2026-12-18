@@ -3,17 +3,27 @@ const path = require("node:path");
 const fs = require("node:fs/promises");
 const generateName = require("./randomName");
 const genToken = require("./genPrivateKey");
-const { addUserToIndex } = require("./addToIndex");
+const { addUserToIndex, userExistsInIndex } = require("./addToIndex");
 const hashPrivateKey = require("./hashPrivateKeys");
 
-async function registerNewUser({ ipAddress = null, region = null } = {}) {
+async function registerNewUser({ ipAddress = null, region = null } = {}, userSetUserId) {
     try {
         let name;
         let UserPath;
 
         // phine unused usernamesss
-        while (true) {
-            name = generateName();
+/*        while (true) {
+            name = userSetUserId || generateName();
+
+            if (userSetUserId) {
+                const existingUser = await User.findOne({ id: userSetUserId });
+
+                if (existingUser) {
+                  // only returns false on this im lazy to handel all that shit
+                    return false
+                }
+            }
+
             UserPath = path.join(__dirname, "..", "upload", name);
 
             try {
@@ -22,7 +32,34 @@ async function registerNewUser({ ipAddress = null, region = null } = {}) {
                 break;
             }
         }
+*/
+        if (userSetUserId) {
+            if (await userExistsInIndex(userSetUserId)) {
+                return false;
+            }
 
+            name = userSetUserId;
+            UserPath = path.join(__dirname, "..", "upload", name);
+
+            try {
+                await fs.access(UserPath);
+                return false;
+            } catch (error) {
+                if (error.code !== "ENOENT") throw error;
+            }
+        } else {
+            while (true) {
+                name = generateName();
+                UserPath = path.join(__dirname, "..", "upload", name);
+
+                try {
+                    await fs.access(UserPath);
+                } catch (error) {
+                    if (error.code === "ENOENT") break;
+                    throw error;
+                }
+            }
+        }
         const UserMetaPath = path.join(UserPath, "meta.json");
         const privateKeyPlain = genToken();
         const privateKey = await hashPrivateKey(privateKeyPlain);

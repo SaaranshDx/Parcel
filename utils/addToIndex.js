@@ -102,5 +102,19 @@ async function addUserToIndex(userId, privateKey, metadata = {}) {
   }
 }
 
+async function userExistsInIndex(userId) {
+  try {
+    const indexPath = path.join(__dirname, "..", "upload", "users.json");
+    const index = JSON.parse(await fs.readFile(indexPath, "utf8"));
+
+    return Array.isArray(index.users) &&
+      index.users.some(user => user.id === userId);
+  } catch (error) {
+    if (error.code === "ENOENT") return false;
+    throw error;
+  }
+}
+
 module.exports = addFileToIndex;
 module.exports.addUserToIndex = addUserToIndex;
+module.exports.userExistsInIndex = userExistsInIndex;
