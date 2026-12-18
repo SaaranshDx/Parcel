@@ -1080,7 +1080,11 @@ function readDroppedDirectory(directory) {
 
 function readDroppedFile(fileEntry) {
   return new Promise((resolve, reject) => {
-    fileEntry.file(resolve, reject);
+    fileEntry.file((file) => {
+      const relativePath = String(fileEntry.fullPath || file.name).replace(/^\\/+/, "");
+      try { Object.defineProperty(file, "webkitRelativePath", { value: relativePath }); } catch {}
+      resolve(file);
+    }, reject);
   });
 }
 
@@ -1453,7 +1457,7 @@ async function savePendingMove() {
   if (!pendingMove) return;
   try {
     await readJson(await fetch("/files/move?" + new URLSearchParams({
-      privateKey, path: pendingMove.path, destination: currentDirectory || "."
+      privateKey, path: pendingMove.path, destination: [currentDirectory, pendingMove.path.split("/").pop()].filter(Boolean).join("/")
     }), { method: "PATCH" }));
     pendingMove = null;
     await loadHistory();
