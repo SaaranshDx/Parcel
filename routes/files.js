@@ -49,6 +49,9 @@ router.post("/upload", upload.single("file"), async (req, res) => {
       })
     }
     const result = await saveFile(req.file, privateKey, dir);
+    if (!result.success) {
+      return res.status(400).json(result);
+    }
     return res.status(201).json(result);
   } catch (error) {
     console.log(error);
