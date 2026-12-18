@@ -28,7 +28,8 @@ async function getHistoryFromKey(privateKey, DataPath) {
       name: entry,
       path: path.join(responseDataPath, entry),
       type: s.isDirectory() ? "dir" : "file",
-      mimeType: mime.lookup(entry)
+      mimeType: mime.lookup(entry),
+      modifiedAt: s.mtime.toISOString()
     })
   }
   return { success: true, message: "there you go ur data", entries: result }
