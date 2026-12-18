@@ -1218,6 +1218,7 @@ document.addEventListener("drop", async (event) => {
   try {
     const dropped = await getDroppedFiles(event.dataTransfer);
     handleFiles(dropped.files, dropped.hasFolder);
+    if (selectedFiles.length) uploadButton.click();
   } catch (error) {
     console.error(error);
     showPopup("could not read the dropped folder", 4200, "fa-solid fa-triangle-exclamation");
