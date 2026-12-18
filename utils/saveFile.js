@@ -1,72 +1,103 @@
-const path = require('node:path');
-const fs = require('node:fs/promises');
-const saveMeta = require('./saveMeta');
-const getNameFromPrivateKey = require('./getNameFromPrivateKey');
+const path = require("node:path");
+const fs = require("node:fs/promises");
+const crypto = require("node:crypto");
+const getNameFromPrivateKey = require("./getNameFromPrivateKey");
 
 async function saveFile(file, privateKey, dir = "") {
+  let destination = null;
   try {
-    console.log(file);
-
-    const fileId = Math.random().toString(36).substring(2, 14);
-    const source = path.join(__dirname, '..', 'temp', file.filename);
-    const userName = await getNameFromPrivateKey(privateKey)
-    if (userName === null) {
-      return {
-        success: false,
-        message: "we couldnt validate your credential u borked buddy"
-      }
+    const userId = await getNameFromPrivateKey(privateKey);
+    if (!userId) {
+      return { success: false, message: "we couldnt validate your credential u borked buddy" };
     }
-    let safeDir = dir.replace(/^[\\/]+|[\\/]+$/g, "");
-    if (safeDir && /[<>:"|?*\u0000-\u001f]/.test(safeDir)) {
-      return { success: false, message: "invalid directory name" };
-    }
-    const baseDir = path.join(__dirname, '..', 'upload', userName, safeDir, fileId);
-    let destName = file.originalname;
-    let destination = path.join(baseDir, destName);
 
+    const userRoot = path.resolve(__dirname, "..", "upload", userId);
+    const normalizedDir = String(dir || "").replace(/\\/g, "/").replace(/^\\/+|\\/+$/g, "");
+    if (normalizedDir.split("/").some(part => part === "." || part === "..") ||
+        /[<>:"|?*\u0000-\u001f]/.test(normalizedDir)) {
+      return { success: false, message: "invalid destination directory" };
+    }
+
+    const destinationDir = path.resolve(userRoot, normalizedDir);
+    const relativeDir = path.relative(userRoot, destinationDir);
+    if (relativeDir.startsWith("..") || path.isAbsolute(relativeDir)) {
+      return { success: false, message: "invalid destination directory" };
+    }
+
+    const originalName = path.basename(String(file.originalname || "").replace(/\\/g, "/"));
+    if (!originalName || originalName === "." || originalName === "..") {
+      return { success: false, message: "invalid file name" };
+    }
+
+    await fs.mkdir(destinationDir, { recursive: true });
+
+    let fileName = originalName;
+    destination = path.join(destinationDir, fileName);
     let counter = 1;
     while (true) {
       try {
         await fs.access(destination);
-        const ext = path.extname(file.originalname);
-        const base = path.basename(file.originalname, ext);
-        destName = `${base} (${counter})${ext}`;
-        destination = path.join(baseDir, destName);
-        counter++;
-      } catch (e) {
-        if (e.code === "ENOENT") break;
-        throw e;
+        const ext = path.extname(originalName);
+        const base = path.basename(originalName, ext);
+        fileName = `${base} (${counter++})${ext}`;
+        destination = path.join(destinationDir, fileName);
+      } catch (error) {
+        if (error.code === "ENOENT") break;
+        throw error;
       }
     }
 
-    await fs.mkdir(path.dirname(destination), { recursive: true });
-    await fs.copyFile(source, destination);
+    const source = path.resolve(__dirname, "..", "temp", file.filename);
+    try {
+      await fs.rename(source, destination);
+    } catch (error) {
+      if (error.code !== "EXDEV") throw error;
+      await fs.copyFile(source, destination);
+      await fs.unlink(source);
+    }
 
-    const metaData = {
-      originalName: destName,
+    const fileId = crypto.randomBytes(8).toString("hex");
+    const indexPath = path.resolve(__dirname, "..", "upload", "index.json");
+    let index;
+    try {
+      index = JSON.parse(await fs.readFile(indexPath, "utf8"));
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+      index = { uploads: [] };
+    }
+    if (!index || typeof index !== "object" || Array.isArray(index)) {
+      throw new Error("upload index must be a JSON object");
+    }
+    if (!Array.isArray(index.uploads)) index.uploads = [];
+
+    index.uploads.push({
+      fileId,
+      owner: userId,
+      originalName: fileName,
       size: file.size,
       mimeType: file.mimetype,
-      storagePath: destination
-    };
+      storagePath: destination,
+      uploadedAt: new Date().toISOString()
+    });
 
-    const metaSaved = await saveMeta(fileId, metaData, privateKey);
-
-    if (!metaSaved) {
-      return { success: false, message: "metadata save failed" };
-    }
+    await fs.mkdir(path.dirname(indexPath), { recursive: true });
+    await fs.writeFile(indexPath, JSON.stringify(index, null, 2), "utf8");
 
     return {
       success: true,
       message: "file has been saved ahahah",
       fileId,
-      fileName: destName
+      fileName,
+      path: path.relative(userRoot, destination).split(path.sep).join("/")
     };
-
   } catch (error) {
+    if (destination) {
+      try { await fs.unlink(destination); } catch {}
+    }
     console.error(error);
     return {
       success: false,
-      message: "a- an error occured while saving the file it- it-s its not like i want to sercer your files or something STOP WHAT ARE YOU LOOKING AT BAKA!"
+      message: "an error occured while saving the file"
     };
   }
 }
