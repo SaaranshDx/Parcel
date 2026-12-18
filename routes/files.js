@@ -1,8 +1,8 @@
 const express = require("express");
+const path = require("node:path");
 const router = express.Router();
 const saveFile = require("../utils/saveFile");
 const loadFileMeta = require("../utils/loadFileMeta")
-const getFilePathFromId = require("../utils/getFilePathFromId");
 
 
 router.get("/", (req, res) => {
@@ -127,23 +127,72 @@ router.get("/history", async (req, res) => {
   }
 });
 
-router.get("/:id/contents", async (req, res) => {
+router.get("/contents", async (req, res) => {
   try {
-    const fileId = req.params.id;
-    const filePath = await getFilePathFromId(fileId);
-    if (!filePath) {
-      return res.status(404).json({
+    const { privateKey, path: requestedPath } = req.query;
+
+    if (
+      typeof privateKey !== "string" ||
+      typeof requestedPath !== "string" ||
+      !requestedPath
+    ) {
+      return res.status(400).json({
         success: false,
-        message: "File is not there to be found maybe it left? or something"
+        message: "a private key and file path are required"
       });
     }
+
+    const user = await getUserByPrivateKey(privateKey);
+    const userId = user?.id;
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "ur creds (privateKey) is cooked packit up bruh"
+      });
+    }
+
+    const userUploadPath = path.resolve(__dirname, "..", "upload", userId);
+    const filePathParts = requestedPath.split(/[\\/]+/).filter(Boolean);
+    let filePath = path.resolve(userUploadPath, requestedPath);
+
+    // A file ID points to a directory, so use its metadata to find the
+    // original filename when the caller does not include it in the path.
+    if (filePathParts.length === 1) {
+      const fileMeta = await loadFileMeta(filePathParts[0], userId);
+      if (fileMeta.success && fileMeta.meta?.fileName) {
+        filePath = path.resolve(
+          userUploadPath,
+          filePathParts[0],
+          fileMeta.meta.fileName
+        );
+      }
+    }
+
+    const relativePath = path.relative(userUploadPath, filePath);
+    if (
+      !relativePath ||
+      relativePath.startsWith(`..${path.sep}`) ||
+      path.isAbsolute(relativePath)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "the file path is invalid"
+      });
+    }
+
+    res.setHeader(
+      "Content-Disposition",
+      `inline; filename*=UTF-8''${encodeURIComponent(path.basename(filePath))}`
+    );
 
     return res.status(200).sendFile(filePath, (error) => {
       if (error && !res.headersSent) {
         console.error(error);
-        res.status(500).json({
+        res.status(error.statusCode === 404 ? 404 : 500).json({
           success: false,
-          message: "the file ran away with the directory (failed to load the file)"
+          message: error.statusCode === 404
+            ? "the file ran away with the directory (failed to load the file)"
+            : "the file ran away while its contents were loading"
         });
       }
     });
