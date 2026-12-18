@@ -156,7 +156,7 @@ router.get("/:id/contents", async (req, res) => {
     });
   }
 });
-
+/*
 router.get("/:id", async (req, res) => {
   try {
     const fileId = req.params.id;
@@ -166,5 +166,6 @@ router.get("/:id", async (req, res) => {
     return res.status(500).json({success: false, message: "yeah i think we broke something"});
   }
 });
-
+ */
+// now files/history?path=1h7flu184zb does this cuh like it returns the stuff about the file
 module.exports = router;
