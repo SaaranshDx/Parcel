@@ -1340,7 +1340,7 @@ function formatDate(value) {
 }
 
 function normalizeVirtualPath(value) {
-  return String(value || "").replace(/\\\\/g, "/").split("/").filter(Boolean).join("/");
+  return String(value || "").replace(/\\/g, "/").split("/").filter(Boolean).join("/");
 }
 
 function joinVirtualPath(base, name) {
