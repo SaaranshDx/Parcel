@@ -1,5 +1,7 @@
 const express = require("express");
+const fs = require("node:fs/promises");
 const path = require("node:path");
+const mime = require("mime-types");
 const router = express.Router();
 const saveFile = require("../utils/saveFile");
 const loadFileMeta = require("../utils/loadFileMeta")
@@ -51,6 +53,141 @@ router.post("/upload", upload.single("file"), async (req, res) => {
     return res.status(500).json({success: false, message: "an error occured while tryna save ur file"})
   }
 })
+
+router.patch("/rename", async (req, res) => {
+  try {
+    const { privateKey, path: requestedPath, newName } = req.query;
+
+    if (
+      typeof privateKey !== "string" ||
+      typeof requestedPath !== "string" ||
+      typeof newName !== "string" ||
+      !requestedPath ||
+      !newName ||
+      newName === "." ||
+      newName === ".." ||
+      /[<>:"/\\|?*\u0000-\u001f]/.test(newName)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "privateKey, path, and a valid newName are required"
+      });
+    }
+
+    const user = await getUserByPrivateKey(privateKey);
+    const userId = user?.id;
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "ur creds (privateKey) is cooked packit up bruh"
+      });
+    }
+
+    const userUploadPath = path.resolve(__dirname, "..", "upload", userId);
+    const pathParts = requestedPath.split(/[\\/]+/).filter(Boolean);
+    const fileId = pathParts[0];
+    let sourcePath = path.resolve(userUploadPath, requestedPath);
+
+    // Allow a file ID by itself and resolve its original filename from metadata.
+    if (pathParts.length === 1) {
+      const fileMeta = await loadFileMeta(fileId, userId);
+      if (fileMeta.success && fileMeta.meta?.fileName) {
+        sourcePath = path.resolve(userUploadPath, fileId, fileMeta.meta.fileName);
+      }
+    }
+
+    const relativeSourcePath = path.relative(userUploadPath, sourcePath);
+    if (
+      !relativeSourcePath ||
+      relativeSourcePath.startsWith(`..${path.sep}`) ||
+      path.isAbsolute(relativeSourcePath)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "the file path is invalid"
+      });
+    }
+
+    const destinationPath = path.resolve(path.dirname(sourcePath), newName);
+    const relativeDestinationPath = path.relative(userUploadPath, destinationPath);
+    if (
+      !relativeDestinationPath ||
+      relativeDestinationPath.startsWith(`..${path.sep}`) ||
+      path.isAbsolute(relativeDestinationPath)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "the new file path is invalid"
+      });
+    }
+
+    if (sourcePath === destinationPath) {
+      return res.status(200).json({
+        success: true,
+        path: relativeSourcePath,
+        fileName: newName
+      });
+    }
+
+    try {
+      await fs.access(destinationPath);
+      return res.status(409).json({
+        success: false,
+        message: "a file with that name already exists"
+      });
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+
+    await fs.rename(sourcePath, destinationPath);
+
+    const metadataPath = path.join(userUploadPath, fileId, "meta.json");
+    try {
+      const metadata = JSON.parse(await fs.readFile(metadataPath, "utf8"));
+      metadata.originalName = newName;
+      metadata.storagePath = destinationPath;
+      metadata.mimeType = mime.lookup(newName) || metadata.mimeType;
+      await fs.writeFile(metadataPath, JSON.stringify(metadata, null, 2), "utf8");
+    } catch (error) {
+      console.error(error);
+    }
+
+    const indexPath = path.resolve(__dirname, "..", "upload", "index.json");
+    try {
+      const index = JSON.parse(await fs.readFile(indexPath, "utf8"));
+      const indexedFile = Array.isArray(index.uploads)
+        ? index.uploads.find(entry => entry.fileId === fileId && entry.owner === userId)
+        : null;
+      if (indexedFile) {
+        indexedFile.originalName = newName;
+        indexedFile.storagePath = destinationPath;
+        indexedFile.mimeType = mime.lookup(newName) || indexedFile.mimeType;
+        await fs.writeFile(indexPath, JSON.stringify(index, null, 2), "utf8");
+      }
+    } catch (error) {
+      console.error(error);
+    }
+
+    return res.status(200).json({
+      success: true,
+      path: path.relative(userUploadPath, destinationPath),
+      fileName: newName
+    });
+  } catch (error) {
+    if (error.code === "ENOENT") {
+      return res.status(404).json({
+        success: false,
+        message: "the file was not found"
+      });
+    }
+
+    console.error(error);
+    return res.status(500).json({
+      success: false,
+      message: "failed to rename the file"
+    });
+  }
+});
 
 router.delete("/delete", async (req, res) => {
   const { privateKey, fileId, adminKey } = req.query;
