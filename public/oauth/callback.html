@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+</head>    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Authenticate</title>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="../mobile-overrides.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <style>
+      body { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; background: var(--background, #121212); }
+      .oauth-card {
+        width: min(420px, 100vw); padding: 32px 24px; border-radius: 13px; background: #1c1c1c; box-shadow: 0 2px 16px #0002; display: flex; flex-direction: column; align-items: center;
+      }
+      .oauth-app-icon { width: 56px; height: 56px; border-radius: 12px; background: #252525; display: flex; align-items: center; justify-content: center; margin-bottom: 18px; overflow: hidden; }
+      .oauth-app-icon img { width: 100%; height: 100%; object-fit: cover; }
+      .oauth-heading { font-size: 1.4rem; margin: 0 0 10px 0; text-align: center; }
+      .oauth-error { color: #f08b8b; margin: 18px 0; text-align: center; }
+      .oauth-bottom { margin-top: 32px; width: 100%; text-align: center; font-size: 0.98rem; color: #aaa; }
+      .oauth-bottom a { color: #ddd; text-decoration: underline; text-underline-offset: 2px; }
+      .oauth-tos { margin-top: 8px; font-size: 0.93rem; color: #888; }
+      .oauth-proceed-btn { margin-top: 28px; width: 100%; }
+      #auth-sheet { margin-top: 18px; }
+    </style>
+  </head>
+  <body>
+    <main class="oauth-card" id="oauth-card">
+      <div class="oauth-app-icon" id="oauth-app-icon" style="display:none;"></div>
+      <h1 class="oauth-heading" id="oauth-heading"></h1>
+      <div class="oauth-error" id="oauth-error" style="display:none;"></div>
+      <section id="auth-section" style="width:100%;"></section>
+      <button class="button button-dark oauth-proceed-btn" id="oauth-proceed" style="display:none;">Proceed</button>
+      <div class="oauth-bottom" id="oauth-bottom" style="display:none;"></div>
+      <div class="oauth-tos" id="oauth-tos" style="display:none;"></div>
+    </main>
+    <script src="callback.js"></script>
+  </body>
+</html>
