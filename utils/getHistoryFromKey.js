@@ -1,11 +1,10 @@
 const path = require("node:path");
 const fs = require("node:fs/promises");
-const mime = require('mime-types');
 
 const getNameFromPrivateKey = require("./getNameFromPrivateKey");
 const readUploadIndex = require("./readUploadIndex");
 
-async function getHistoryFromKey(privateKey, DataPath) {
+async function getHistoryFromKey(privateKey) {
   try {
     const userName = await getNameFromPrivateKey(privateKey);
 
@@ -15,29 +14,45 @@ async function getHistoryFromKey(privateKey, DataPath) {
         message: "inwalidh tokwen"
       };
     }
-  const UserDataPath = path.join(__dirname, "..", "upload", userName, DataPath ?? "");
-  const responseDataPath = path.join(DataPath ?? "");
-  const userDataEntries = await fs.readdir(UserDataPath);
 
-  const result = [];
+    const fileIndexPATH = path.join(
+      __dirname, "..", "upload", "index.json"
+    );
 
-  for (const entry of userDataEntries) {
-    const userDataEntryPath = path.join(UserDataPath, entry);
-    const s = await fs.lstat(userDataEntryPath);
-    result.push({
-      name: entry,
-      path: path.join(responseDataPath, entry),
-      type: s.isDirectory() ? "dir" : "file",
-      mimeType: mime.lookup(entry),
-      modifiedAt: s.mtime.toISOString()
-    })
-  }
-  return { success: true, message: "there you go ur data", entries: result }
+    let rawIndexData;
+
+    try {
+      rawIndexData = await fs.readFile(fileIndexPATH, "utf-8");
+    } catch (error) {
+      if (error.code === "ENOENT") {
+        return { success: true, uploads: [] };
+      }
+      throw error;
+    }
+
+    const indexDataObj = JSON.parse(rawIndexData);
+
+    if (!Array.isArray(indexDataObj.uploads)) {
+      throw new Error("i think the index file is a little bit fucked");
+    }
+
+    const userUploads = indexDataObj.uploads.filter(
+      upload => upload.owner === userName
+    );
+
+    return {
+      success: true,
+      uploads: userUploads
+    };
+
   } catch (error) {
-    console.log(error);
-    return {success: false, message: "uhh somethin is fucked"};
-  }
+    console.error(error);
 
+    return {
+      success: false,
+      message: "Failed to retrieve upload history."
+    };
+  }
 }
 
 async function getPlatformWideHistory(adminKey) {

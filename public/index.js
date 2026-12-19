@@ -619,15 +619,8 @@ function showBannedPopup() {
   popupRegion.replaceChildren(popup);
 }
 
-function createFileUrl(filePath) {
-  const fileUrl = new URL("/files/contents", window.location.origin);
-  fileUrl.searchParams.set("path", String(filePath || ""));
-  fileUrl.searchParams.set("privateKey", privateKey);
-  return fileUrl.href;
-}
-
-function showFilePopup(filePath, fileName, duration = 10000) {
-  const fileUrl = createFileUrl(filePath);
+function showFilePopup(fileId, fileName, duration = 10000) {
+  const fileUrl = new URL(`/files/${encodeURIComponent(fileId)}/contents`, window.location.origin).href;
   const popup = document.createElement("section");
   popup.className = "file-popup";
 
@@ -1323,10 +1316,7 @@ uploadButton.addEventListener("click", async () => {
   uploadStatus.textContent = failed ? `${uploaded} uploaded, ${failed} failed` : `${uploaded} uploaded`;
   if (uploadedFiles.length) {
     const latest = uploadedFiles[uploadedFiles.length - 1];
-    showFilePopup(
-      `${latest.result.fileId}/${latest.result.fileName || latest.file.name}`,
-      latest.result.fileName || latest.file.name
-    );
+    showFilePopup(latest.result.fileId, latest.result.fileName || latest.file.name);
   }
   if (failed) {
     const errorMessage = uploadErrors.filter(Boolean).join(" · ") || preparationError?.message || uploadStatus.textContent;
@@ -1364,10 +1354,7 @@ function renderHistory(uploads) {
 
     const actions = document.createElement("div");
     actions.className = "history-actions";
-    const relativePath = upload.path || [upload.fileId, upload.originalName]
-      .filter(Boolean)
-      .join("/");
-    const fileUrl = createFileUrl(relativePath);
+    const fileUrl = new URL(`/files/${encodeURIComponent(upload.fileId)}/contents`, window.location.origin).href;
     const view = document.createElement("a");
     view.href = fileUrl;
     view.className = "history-view";
