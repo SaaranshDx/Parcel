@@ -194,6 +194,25 @@
       <p class="status" id="auth-status" role="status"></p>
     </section>
 
+    <!-- Username popup for account creation -->
+    <section class="action-sheet username-sheet" id="username-sheet" hidden>
+      <div class="action-sheet-header">
+        <span>create account</span>
+      </div>
+      <p>optionally pick a username, or leave blank for a random one.</p>
+      <form id="username-form">
+        <label for="username-input">username</label>
+        <div class="auth-input-row">
+          <input id="username-input" type="text" autocomplete="off" spellcheck="false" maxlength="32" placeholder="optional">
+          <button class="icon-button" type="submit" aria-label="create account" title="create account">
+            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+          </button>
+        </div>
+      </form>
+      <button class="link-button" id="username-cancel" type="button">cancel</button>
+      <p class="status" id="username-status" role="status"></p>
+    </section>
+
     <section class="action-sheet pfp-picker" id="pfp-picker" hidden>
       <button class="sheet-close" id="close-pfp-picker" type="button" aria-label="close profile picture picker">
         <i class="fa-solid fa-xmark" aria-hidden="true"></i>

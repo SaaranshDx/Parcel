@@ -42,6 +42,11 @@ const privateKeyInput = document.querySelector("#private-key-input");
 const createAccountButton = document.querySelector("#create-account-button");
 const authStatus = document.querySelector("#auth-status");
 const backupSheet = document.querySelector("#backup-sheet");
+const usernameSheet = document.querySelector("#username-sheet");
+const usernameForm = document.querySelector("#username-form");
+const usernameInput = document.querySelector("#username-input");
+const usernameCancel = document.querySelector("#username-cancel");
+const usernameStatus = document.querySelector("#username-status");
 const backupTitle = document.querySelector("#backup-title");
 const backupMessage = document.querySelector("#backup-message");
 const backupKey = document.querySelector("#backup-key");
@@ -244,8 +249,18 @@ async function readJson(response) {
   return result;
 }
 
-async function createAccount() {
-  const result = await readJson(await fetch("/identity/new"));
+async function createAccount(username) {
+  let url = "/identity/new";
+  let options = {};
+  if (username) {
+    url = "/identity/new";
+    options = {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username })
+    };
+  }
+  const result = await readJson(await fetch(url, options));
   setPrivateKey(result.privateKey);
   localStorage.setItem("parcelPrivateKey", privateKey);
   setAccountName(result.publicName);
@@ -799,19 +814,35 @@ loginForm.addEventListener("submit", async (event) => {
   }
 });
 
-createAccountButton.addEventListener("click", async () => {
-  createAccountButton.disabled = true;
-  authStatus.textContent = "creating account";
+createAccountButton.addEventListener("click", () => {
+  // Show username popup instead of creating account directly
+  authSheet.hidden = true;
+  usernameInput.value = "";
+  usernameStatus.textContent = "";
+  usernameSheet.hidden = false;
+  window.requestAnimationFrame(() => usernameInput.focus());
+});
+
+usernameCancel.addEventListener("click", () => {
+  usernameSheet.hidden = true;
+  authSheet.hidden = false;
+});
+
+usernameForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  usernameStatus.textContent = "creating account...";
+  usernameForm.querySelector("button[type='submit']").disabled = true;
+  const username = usernameInput.value.trim();
   try {
-    const result = await createAccount();
-    authSheet.hidden = true;
+    const result = await createAccount(username);
+    usernameSheet.hidden = true;
     await requestBackupConfirmation(result.privateKey);
     finishAuthentication();
   } catch (error) {
-    authStatus.textContent = error.message;
+    usernameStatus.textContent = error.message;
     showPopup(error.message, 4200, "fa-solid fa-triangle-exclamation");
   } finally {
-    createAccountButton.disabled = false;
+    usernameForm.querySelector("button[type='submit']").disabled = false;
   }
 });
 

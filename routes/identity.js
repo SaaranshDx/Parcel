@@ -103,11 +103,24 @@ router.post("/pfp", async (req, res) => {
   }
 });
 
+router.post("/new", async (req, res) => {
+  try {
+    const username = req.body?.username?.trim();
+    const f = await registerNewUser(getRegistrationInfo(req), username || undefined);
+    if (f === false) {
+      return res.status(409).json({success: false, message: "this username is alrdy taken :("})
+    }
+    return res.status(201).json(f);
+  } catch (error) {
+    return res.status(500).json({success: false, message: "failed to register the account >:("})
+  }
+});
+
 router.get("/new", async (req, res) => {
   try {
     const f = await registerNewUser(getRegistrationInfo(req), req.query.userId);
     if (f === false) {
-      return res.status(409).json({success: false, message: "this username is alrdy taken :(("})
+      return res.status(409).json({success: false, message: "this username is alrdy taken :("})
     }
     console.log(f);
     return res.status(201).json(f);
