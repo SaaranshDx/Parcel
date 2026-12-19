@@ -139,7 +139,7 @@ function hideProceed() {
 function fetchProfile(privateKey) {
   return fetch('/identity/me?privateKey=' + encodeURIComponent(privateKey))
     .then(function(res) {
-      if (!res.ok) throw new Error("Failed to fetch profile");
+      if (!res.ok) throw new Error("failed u get ur data brodi :((");
       return res.json();
     });
 }
@@ -182,14 +182,14 @@ function showAuthUI() {
     if (!key) return setAuthStatus("Enter your private key", "error");
     fetchProfile(key)
       .then(function(profile) {
-        if (profile.banned) throw new Error("Account is banned");
+        if (profile.banned) throw new Error("nice try using a banned acc");
         localStorage.setItem(LOCAL_KEY, key);
-        setAuthStatus("Login successful");
+        setAuthStatus("yay u logged in");
         authSheet.hidden = true;
         showProceed();
       })
       .catch(function() {
-        setAuthStatus("Invalid key or account not found", "error");
+        setAuthStatus("either your key is cooked or this acc dosent even exist", "error");
       });
   };
 
