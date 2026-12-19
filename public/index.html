@@ -221,6 +221,15 @@
         <span>choose a profile picture</span>
       </div>
       <p>pick an pfp for ur acc and thanks to boidu for the gifs ;))</p>
+      <form class="pfp-url-form" id="pfp-url-form">
+        <label for="pfp-url-input">or use an image URL</label>
+        <div class="pfp-url-row">
+          <input id="pfp-url-input" type="url" inputmode="url" placeholder="https://example.com/avatar.png" autocomplete="url">
+          <button class="button button-dark" id="pfp-url-submit" type="submit">use URL</button>
+        </div>
+        <img class="pfp-url-preview" id="pfp-url-preview" alt="custom profile picture preview" hidden>
+        <p class="status" id="pfp-url-status" role="status"></p>
+      </form>
       <div class="pfp-grid" id="pfp-grid" role="listbox" aria-label="profile pictures"></div>
     </section>
 
