@@ -122,7 +122,7 @@ function encodeCustomPfpUrl(url) {
   const bytes = new TextEncoder().encode(url);
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return `url-\${btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "")}`;
+  return `url-${btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "")}`;
 }
 
 function decodeCustomPfpUrl(pfpId) {
