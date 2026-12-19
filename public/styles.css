@@ -542,6 +542,52 @@ button:disabled {
   padding-top: 22px;
 }
 
+.pfp-url-form {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.pfp-url-form label {
+  color: #555;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pfp-url-row {
+  display: flex;
+  gap: 8px;
+}
+
+.pfp-url-row input {
+  min-width: 0;
+  flex: 1;
+  padding: 10px 11px;
+  border: 1px solid #d5d5d2;
+  border-radius: 7px;
+  color: #151515;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+}
+
+.pfp-url-row input:focus {
+  outline: 1px solid #151515;
+}
+
+.pfp-url-preview {
+  width: 64px;
+  height: 64px;
+  border: 1px solid #d5d5d2;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.pfp-url-form .status {
+  margin: 0;
+  text-align: left;
+}
+
 .pfp-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1452,6 +1498,24 @@ body.dark .storage-track {
 body.dark .pfp-option {
   border-color: #444;
   background: #252525;
+}
+
+body.dark .pfp-url-form label {
+  color: #aaa;
+}
+
+body.dark .pfp-url-row input {
+  border-color: #444;
+  color: #f2f2f2;
+  background: #252525;
+}
+
+body.dark .pfp-url-row input:focus {
+  outline-color: #f2f2f2;
+}
+
+body.dark .pfp-url-preview {
+  border-color: #444;
 }
 
 body.dark .pfp-option:hover,
