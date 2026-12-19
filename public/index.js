@@ -112,6 +112,7 @@ let selectedPfpId = localStorage.getItem("parcelProfilePicture");
 function setProfilePicture(profilePicture, persist = true) {
   const selected = profilePicture?.url ? profilePicture : profilePictures[0];
   selectedPfpId = selected.id;
+  avatar.onerror = null;
   avatar.src = selected.url;
   avatar.alt = `${selected.id} profile picture`;
   if (persist) localStorage.setItem("parcelProfilePicture", selected.id);
@@ -121,7 +122,7 @@ function encodeCustomPfpUrl(url) {
   const bytes = new TextEncoder().encode(url);
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return `url-${btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "")}`;
+  return `url-\${btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "")}`;
 }
 
 function decodeCustomPfpUrl(pfpId) {
