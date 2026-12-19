@@ -37,12 +37,70 @@ var bottomDiv = document.getElementById("oauth-bottom");
 var tosDiv = document.getElementById("oauth-tos");
 
 var params = new URLSearchParams(window.location.search);
+
 var callbackRaw = params.get("callback") || params.get("uri") || "";
 var tosRaw = params.get("tos") || "";
 var privacyRaw = params.get("privacy") || params.get("privacyPolicy") || "";
 var iconRaw = params.get("icon") || "";
-var appNameRaw = params.get("appName") || getDomain(callbackRaw) || "the app";
+var appNameRaw = params.get("appName") || "";
 
+function blockOAuthPage() {
+    document.title = "Bwoken oauth url";
+    document.body.innerHTML = `
+        <main style="
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0d0d0f;
+            color: #fff;
+            font-family: sans-serif;
+            text-align: center;
+            padding: 24px;
+            box-sizing: border-box;
+        ">
+            <div>
+                <h1>Bwoken oauth url</h1>
+                <p style="color: #999;">
+                    The oauth url is malformed or broken some how fixit bruh
+                </p>
+            </div>
+        </main>
+    `;
+}
+
+function validateOAuthUrl(value) {
+    if (!value || !value.trim()) return null;
+
+    var url = safeHttpUrl(value.trim());
+
+    if (!url || !/^https?:$/.test(url.protocol)) return null;
+
+    if (!/^https?:\/\//i.test(value.trim())) return null;
+
+    return url;
+}
+
+var callback = validateOAuthUrl(callbackRaw);
+var tos = validateOAuthUrl(tosRaw);
+var privacy = validateOAuthUrl(privacyRaw);
+var icon = validateOAuthUrl(iconRaw);
+var appName = appNameRaw.trim();
+
+if (
+    !callback ||
+    !tos ||
+    !privacy ||
+    !icon ||
+    !appName ||
+    appName.length > 100
+) {
+    blockOAuthPage();
+    throw new Error("oauth url is bwroken");
+}
+
+var callbackDomain = callback.hostname;
+appName = escapeHtml(appName);
 var callback = safeHttpUrl(callbackRaw);
 var callbackDomain = new URL(callback).hostname;
 var tos = safeHttpUrl(tosRaw);
