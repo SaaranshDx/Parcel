@@ -34,6 +34,11 @@ const rotateKeyButton = document.querySelector("#rotate-key-button");
 const pfpPicker = document.querySelector("#pfp-picker");
 const closePfpPickerButton = document.querySelector("#close-pfp-picker");
 const pfpGrid = document.querySelector("#pfp-grid");
+const pfpUrlForm = document.querySelector("#pfp-url-form");
+const pfpUrlInput = document.querySelector("#pfp-url-input");
+const pfpUrlPreview = document.querySelector("#pfp-url-preview");
+const pfpUrlStatus = document.querySelector("#pfp-url-status");
+const pfpUrlSubmit = document.querySelector("#pfp-url-submit");
 const popupRegion = document.querySelector("#popup-region");
 const privateKeyValue = document.querySelector("#private-key");
 const authSheet = document.querySelector("#auth-sheet");
@@ -112,7 +117,42 @@ function setProfilePicture(profilePicture, persist = true) {
   if (persist) localStorage.setItem("parcelProfilePicture", selected.id);
 }
 
+function encodeCustomPfpUrl(url) {
+  const bytes = new TextEncoder().encode(url);
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return `url-${btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "")}`;
+}
+
+function decodeCustomPfpUrl(pfpId) {
+  if (typeof pfpId !== "string" || !pfpId.startsWith("url-")) return null;
+
+  try {
+    const base64 = pfpId.slice(4).replace(/-/g, "+").replace(/_/g, "/");
+    const binary = atob(base64);
+    const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+    const url = new TextDecoder().decode(bytes);
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? url : null;
+  } catch {
+    return null;
+  }
+}
+
 function setProfilePictureById(pfpId, persist = true) {
+  const customUrl = decodeCustomPfpUrl(pfpId);
+  if (customUrl) {
+    selectedPfpId = pfpId;
+    avatar.src = customUrl;
+    avatar.alt = "custom profile picture";
+    avatar.onerror = () => {
+      avatar.onerror = null;
+      avatar.src = avatarSource;
+    };
+    if (persist) localStorage.setItem("parcelProfilePicture", pfpId);
+    return;
+  }
+
   setProfilePicture(
     profilePictures.find(profilePicture => profilePicture.id === pfpId),
     persist
@@ -558,8 +598,66 @@ function renderPfpPicker() {
 function openPfpPicker() {
   closeAccount();
   renderPfpPicker();
+  pfpUrlInput.value = "";
+  pfpUrlPreview.hidden = true;
+  pfpUrlStatus.textContent = "";
   pfpPicker.hidden = false;
 }
+
+function validatePfpUrl(value) {
+  try {
+    const url = new URL(value.trim());
+    if (!["http:", "https:"].includes(url.protocol)) return null;
+    if (url.username || url.password) return null;
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
+pfpUrlInput.addEventListener("input", () => {
+  const url = validatePfpUrl(pfpUrlInput.value);
+  pfpUrlPreview.hidden = !url;
+  pfpUrlStatus.textContent = pfpUrlInput.value.trim() && !url
+    ? "enter a valid http(s) image URL"
+    : "";
+
+  if (url) {
+    pfpUrlPreview.src = url;
+    pfpUrlPreview.onerror = () => {
+      pfpUrlPreview.hidden = true;
+      pfpUrlStatus.textContent = "could not load that image";
+    };
+  }
+});
+
+pfpUrlForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const url = validatePfpUrl(pfpUrlInput.value);
+  if (!url) {
+    pfpUrlStatus.textContent = "enter a valid http(s) image URL";
+    return;
+  }
+
+  const encodedPfpId = encodeCustomPfpUrl(url);
+  pfpUrlSubmit.disabled = true;
+  pfpUrlStatus.textContent = "saving profile picture...";
+
+  try {
+    const result = await readJson(await fetch(
+      `/identity/pfp?privateKey=${encodeURIComponent(privateKey)}&pfpId=${encodeURIComponent(encodedPfpId)}`,
+      { method: "POST" }
+    ));
+
+    setProfilePictureById(result.pfpId);
+    closePfpPicker();
+    showPopup("profile picture updated", 1800, "fa-solid fa-image");
+  } catch (error) {
+    pfpUrlStatus.textContent = error.message;
+  } finally {
+    pfpUrlSubmit.disabled = false;
+  }
+});
 
 function closePfpPicker() {
   pfpPicker.hidden = true;
