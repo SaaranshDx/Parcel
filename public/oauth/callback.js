@@ -1,6 +1,3 @@
-// OAuth Callback UI Logic
-
-// --- Helpers ---
 function escapeHtml(str) {
   return str.replace(/[&<>"']/g, function (c) {
     return {
@@ -30,7 +27,6 @@ function safeHttpUrl(value) {
   }
 }
 
-// --- DOM Elements ---
 var card = document.getElementById("oauth-card");
 var appIconDiv = document.getElementById("oauth-app-icon");
 var heading = document.getElementById("oauth-heading");
@@ -40,7 +36,6 @@ var proceedBtn = document.getElementById("oauth-proceed");
 var bottomDiv = document.getElementById("oauth-bottom");
 var tosDiv = document.getElementById("oauth-tos");
 
-// --- Parse Params ---
 var params = new URLSearchParams(window.location.search);
 var callbackRaw = params.get("callback") || params.get("uri") || "";
 var tosRaw = params.get("tos") || "";
@@ -49,6 +44,7 @@ var iconRaw = params.get("icon") || "";
 var appNameRaw = params.get("appName") || getDomain(callbackRaw) || "the app";
 
 var callback = safeHttpUrl(callbackRaw);
+var callbackDomain = new URL(callback).hostname;
 var tos = safeHttpUrl(tosRaw);
 var privacy = safeHttpUrl(privacyRaw);
 var icon = safeHttpUrl(iconRaw);
@@ -65,15 +61,12 @@ function showError(msg) {
   tosDiv.style.display = "none";
 }
 
-// --- Validate ---
 if (!callback || !tos || !privacy) {
   showError("Malformed OAuth URL. Required parameters missing.");
   document.title = "Malformed OAuth URL";
   throw new Error("Malformed OAuth URL");
 }
 
-// --- Render UI ---
-// App Icon
 if (icon) {
   var img = document.createElement("img");
   img.src = icon.href;
@@ -86,26 +79,22 @@ if (icon) {
   appIconDiv.style.display = "none";
 }
 
-// Heading
-heading.textContent = "Authenticate to " + appName;
+heading.textContent = "Authenticate to " + callbackDomain;
 heading.style.display = "block";
 
-// Bottom trust/appname
 var callbackDomain = getDomain(callback.href);
-bottomDiv.innerHTML = 'You need to trust <a href="' + callback.origin + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(callbackDomain) + '</a>';
+bottomDiv.innerHTML = 'Parcel would sign-in you to this service with servce (you using your privateKey) just make sure you trust <a href="' + callback.origin + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(callbackDomain) + '</a>';
 bottomDiv.style.display = "block";
 
-tosDiv.innerHTML = 'You need to agree to their <a href="' + tos.href + '" target="_blank" rel="noopener noreferrer">terms of service</a> and <a href="' + privacy.href + '" target="_blank" rel="noopener noreferrer">privacy policy</a>.';
+tosDiv.innerHTML = 'You need to agree to their <a href="' + tos.href + '" target="_blank" rel="noopener noreferrer">terms of service</a> and <a href="' + privacy.href + '" target="_blank" rel="noopener noreferrer">privacy policy</a>. (if your privateKey gets compromised rotate it IMIDIATELY)';
 tosDiv.style.display = "block";
 
-// --- Auth Logic ---
 var LOCAL_KEY = "parcelPrivateKey";
 function getPrivateKey() {
   return localStorage.getItem(LOCAL_KEY) || "";
 }
 
 function injectAuthUI() {
-  // Copy the login/register HTML from /public/index.html
   authSection.innerHTML =
     '<section class="action-sheet auth-sheet" id="auth-sheet">' +
       '<div class="action-sheet-header"><span>login</span></div>' +
@@ -224,14 +213,14 @@ function showAuthUI() {
     fetch("/identity/new", options)
       .then(function(res) { return res.json(); })
       .then(function(result) {
-        if (!result.privateKey) throw new Error("No key returned");
+        if (!result.privateKey) throw new Error("no key returned the server is angry");
         localStorage.setItem(LOCAL_KEY, result.privateKey);
-        setUsernameStatus("Account created");
+        setUsernameStatus("Account created yayyyayaya");
         usernameSheet.hidden = true;
         showProceed();
       })
       .catch(function() {
-        setUsernameStatus("Failed to create account", "error");
+        setUsernameStatus("bruh acc creation is cooked", "error");
       });
   };
 
@@ -241,7 +230,6 @@ function showAuthUI() {
   };
 }
 
-// --- Main Flow ---
 var privateKey = getPrivateKey();
 if (!privateKey) {
   showAuthUI();
@@ -264,6 +252,6 @@ proceedBtn.onclick = function() {
     .catch(function(err) {
       proceedBtn.disabled = false;
       proceedBtn.textContent = "Proceed";
-      alert("Failed to fetch profile or redirect: " + (err.message || err));
+      alert("failed to fetch the fuckin redirect DO SOMETHING BRO " + (err.message || err));
     });
 };
