@@ -60,9 +60,24 @@ router.post("/pfp", async (req, res) => {
       ? req.query.pfp.trim()
       : "";
 
+  const isPresetId = /^[a-zA-Z0-9_-]+$/.test(pfpId);
+  let isImageUrl = false;
+  if (pfpId.length <= 2048) {
+    try {
+      const parsedUrl = new URL(pfpId);
+      isImageUrl = ["http:", "https:"].includes(parsedUrl.protocol)
+        && !parsedUrl.username
+        && !parsedUrl.password
+        && /^https?:\/\//i.test(pfpId);
+    } catch {
+      isImageUrl = false;
+    }
+  }
+
   if (
     typeof privateKey !== "string" || !privateKey ||
-    !/^[a-zA-Z0-9_-]+$/.test(pfpId)
+    (!isPresetId && !isImageUrl) ||
+    pfpId.length > 2048
   ) {
     return res.status(400).json({
       success: false,

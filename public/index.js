@@ -118,23 +118,13 @@ function setProfilePicture(profilePicture, persist = true) {
   if (persist) localStorage.setItem("parcelProfilePicture", selected.id);
 }
 
-function encodeCustomPfpUrl(url) {
-  const bytes = new TextEncoder().encode(url);
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return `url-${btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "")}`;
-}
-
 function decodeCustomPfpUrl(pfpId) {
-  if (typeof pfpId !== "string" || !pfpId.startsWith("url-")) return null;
+  if (typeof pfpId !== "string" || !/^https?:\/\//i.test(pfpId)) return null;
 
   try {
-    const base64 = pfpId.slice(4).replace(/-/g, "+").replace(/_/g, "/");
-    const binary = atob(base64);
-    const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
-    const url = new TextDecoder().decode(bytes);
-    const parsed = new URL(url);
-    return parsed.protocol === "https:" || parsed.protocol === "http:" ? url : null;
+    const url = new URL(pfpId);
+    if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) return null;
+    return url.href;
   } catch {
     return null;
   }
@@ -640,7 +630,7 @@ pfpUrlForm.addEventListener("submit", async event => {
     return;
   }
 
-  const encodedPfpId = encodeCustomPfpUrl(url);
+  const encodedPfpId = url;
   pfpUrlSubmit.disabled = true;
   pfpUrlStatus.textContent = "saving profile picture...";
 
