@@ -3,7 +3,7 @@ const path = require('node:path');
 
 module.exports = async (res, userId) => {
     const archive = new ZipArchive('zip', {
-        zlib: { level: 6 }
+        zlib: { level: 1 }
     });
 
     archive.on('error', err => {
