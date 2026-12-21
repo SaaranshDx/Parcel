@@ -6,6 +6,9 @@ const { getUserByPrivateKey } = require("../utils/users");
 const rotatePrivateKey = require("../utils/rotatePrivateKey");
 const setProfilePicture = require("../utils/setProfilePicture");
 const getStorageUsage = require("../utils/getUserStorageUsageById");
+const getNameFromPrivateKey = require("../utils/getNameFromPrivateKey");
+const exportUserDataFromName = require('../utils/exportUserDataFromName');
+
 const router = express.Router();
 
 router.get("/me", async (req, res) => {
@@ -189,6 +192,14 @@ router.post("/rotate", async (req, res) => {
       message: "uhh something seems to be fucked right here"
     });
   }
+});
+
+router.get('/export', async (req, res) => {
+    const userId = await getNameFromPrivateKey(req.query.privateKey);
+    if (userId === null) {
+      return res.status(401).json({success: false, message: "invalid privateKey brodi"})
+    }
+    await exportUserDataFromName(res, userId);
 });
 
 module.exports = router;

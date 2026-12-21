@@ -31,6 +31,7 @@ const drawerThemeIcon = document.querySelector("#drawer-theme-icon");
 const logoutButton = document.querySelector("#logout-button");
 const changePfpButton = document.querySelector("#change-pfp-button");
 const rotateKeyButton = document.querySelector("#rotate-key-button");
+const exportDataButton = document.querySelector("#data-export-button");
 const pfpPicker = document.querySelector("#pfp-picker");
 const closePfpPickerButton = document.querySelector("#close-pfp-picker");
 const pfpGrid = document.querySelector("#pfp-grid");
@@ -934,6 +935,23 @@ usernameForm.addEventListener("submit", async (e) => {
     usernameForm.querySelector("button[type='submit']").disabled = false;
   }
 });
+
+exportDataButton.addEventListener("click", async () => {
+  if (!privateKey) {
+    closeAccount();
+    await requestAuthentication();
+    return;
+  }
+  exportDataButton.disabled = true;
+  closeAccount();
+  try {
+    window.location.href = `/identity/export?privateKey=${encodeURIComponent(privateKey)}`
+  } catch (error) {
+    showPopup(error.message, 4200, "fa-solid fa-triangle-exclamation");
+  } finally {
+    exportDataButton.disabled = false;
+  }
+})
 
 rotateKeyButton.addEventListener("click", async () => {
   if (!privateKey) {
