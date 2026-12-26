@@ -8,6 +8,7 @@ const setProfilePicture = require("../utils/setProfilePicture");
 const getStorageUsage = require("../utils/getUserStorageUsageById");
 const getNameFromPrivateKey = require("../utils/getNameFromPrivateKey");
 const exportUserDataFromName = require('../utils/exportUserDataFromName');
+const obliterateUserData = require("../utils/obliterateUserData");
 
 const router = express.Router();
 
@@ -200,6 +201,14 @@ router.get('/export', async (req, res) => {
       return res.status(401).json({success: false, message: "invalid privateKey brodi"})
     }
     await exportUserDataFromName(res, userId);
+});
+
+router.delete('/delete', async (req, res) => {
+  const userId = await getNameFromPrivateKey(req.query.privateKey);
+  if (!userId || userId === null) {
+    return res.status(401).json({success: false, message: "uhh bro you dont have the damn keys"})
+  }
+  await obliterateUserData(res, userId);
 });
 
 module.exports = router;
