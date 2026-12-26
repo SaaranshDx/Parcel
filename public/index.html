@@ -90,10 +90,26 @@
               <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i>
               rotate private key
             </button>
-            <button class="logout-button" id="data-export-button", type="button">
+            <button class="logout-button" id="data-export-button" type="button">
                 <i class="fa-solid fa-file-export" aria-hidden="true"></i>
                 export your data
             </button>
+            <button class="logout-button" id="delete-data-button" type="button">
+                <i class="fa-solid fa-user-slash" aria-hidden="true"></i>
+                delete my data
+            </button>
+
+            <!-- Delete Account Confirmation Modal -->
+            <div id="delete-modal" class="modal" style="display:none;">
+              <div class="modal-content">
+                <span class="modal-title">Delete Account</span>
+                <p>Are you sure you want to delete your account and all associated data? This action cannot be undone.</p>
+                <div class="modal-actions">
+                  <button id="cancel-delete-button" type="button">Cancel</button>
+                  <button id="confirm-delete-button" type="button" class="danger">Delete</button>
+                </div>
+              </div>
+            </div>
             <button class="logout-button" id="logout-button" type="button">
               <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
               logout

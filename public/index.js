@@ -32,6 +32,31 @@ const logoutButton = document.querySelector("#logout-button");
 const changePfpButton = document.querySelector("#change-pfp-button");
 const rotateKeyButton = document.querySelector("#rotate-key-button");
 const exportDataButton = document.querySelector("#data-export-button");
+const deleteDataButton = document.querySelector("#delete-data-button");
+const deleteModal = document.getElementById('delete-modal');
+const cancelDeleteButton = document.getElementById('cancel-delete-button');
+const confirmDeleteButton = document.getElementById('confirm-delete-button');
+
+if (deleteDataButton) {
+  deleteDataButton.addEventListener('click', async () => {
+    const confirmed = await requestConfirmation(
+      "delete account",
+      "Are you sure you want to delete your account and all associated data? This action cannot be undone if you leave something important you are doomed",
+      "delete"
+    );
+    if (!confirmed) return;
+    try {
+      await readJson(await fetch(`/identity/delete?privateKey=${encodeURIComponent(privateKey)}`, { method: "DELETE" }));
+      showPopup("acc deleted bi bi :((", 4000, "fa-solid fa-user-slash");
+/*       setTimeout(() => {
+        localStorage.removeItem("parcelPrivateKey");
+        window.location.reload();
+        }, 2000);*/
+    } catch (error) {
+      showPopup(error.message, 4200, "fa-solid fa-triangle-exclamation");
+    }
+  });
+}
 const pfpPicker = document.querySelector("#pfp-picker");
 const closePfpPickerButton = document.querySelector("#close-pfp-picker");
 const pfpGrid = document.querySelector("#pfp-grid");
