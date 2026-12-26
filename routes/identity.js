@@ -148,6 +148,25 @@ router.get("/new", async (req, res) => {
   }
 });
 
+router.delete("/delete", async (req, res) => {
+  const privateKey = req.query.privateKey;
+  if (typeof privateKey !== "string" || !privateKey) {
+    return res.status(400).json({ success: false, message: "privateKey is required" });
+  }
+  try {
+    const user = await getUserByPrivateKey(privateKey);
+    if (!user?.id) {
+      return res.status(401).json({ success: false, message: "invalid privateKey" });
+    }
+    await obliterateUserData(res, user.id);
+    // obliterateUserData handles the response
+    return;
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ success: false, message: "failed to delete user data" });
+  }
+});
+
 router.post("/rotate", async (req, res) => {
   const privateKey = req.query.privateKey;
   const invalidKeyMessage = "who the hell are you even trying to rotate?? the key is invalid brodii";
