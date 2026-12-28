@@ -26,8 +26,6 @@ const closeNotificationsButton = document.querySelector("#close-notifications");
 const accountName = document.querySelector("#account-name");
 const themeButton = document.querySelector("#theme-button");
 const themeIcon = document.querySelector("#theme-icon");
-const drawerThemeButton = document.querySelector("#drawer-theme-button");
-const drawerThemeIcon = document.querySelector("#drawer-theme-icon");
 const logoutButton = document.querySelector("#logout-button");
 const changePfpButton = document.querySelector("#change-pfp-button");
 const rotateKeyButton = document.querySelector("#rotate-key-button");
@@ -41,7 +39,7 @@ if (deleteDataButton) {
   deleteDataButton.addEventListener('click', async () => {
     const confirmed = await requestConfirmation(
       "delete account",
-      "Are you sure you want to delete your account and all associated data? This action cannot be undone if you leave something important you are doomed",
+      "are you sure you want to delete your account and all associated data? this action cannot be undone if you leave something important you are doomed",
       "delete"
     );
     if (!confirmed) return;
@@ -73,7 +71,6 @@ const privateKeyInput = document.querySelector("#private-key-input");
 const createAccountButton = document.querySelector("#create-account-button");
 const authStatus = document.querySelector("#auth-status");
 const backupSheet = document.querySelector("#backup-sheet");
-const usernameSheet = document.querySelector("#username-sheet");
 const usernameForm = document.querySelector("#username-form");
 const usernameInput = document.querySelector("#username-input");
 const usernameCancel = document.querySelector("#username-cancel");
@@ -94,7 +91,6 @@ const keyReveal = document.querySelector("#key-reveal");
 const copyKeyButton = document.querySelector("#copy-key");
 const fileInput = document.querySelector("#file-input");
 const folderInput = document.querySelector("#folder-input");
-const dropArea = document.querySelector("#drop-area");
 const dropOverlay = document.querySelector("#drop-overlay");
 const fileList = document.querySelector("#file-list");
 const uploadButton = document.querySelector("#upload-submit");
@@ -106,12 +102,12 @@ const storageTrack = document.querySelector("#storage-track");
 const storageFill = document.querySelector("#storage-fill");
 const uploadPanel = document.querySelector("#upload-panel");
 const historyPanel = document.querySelector("#history-panel");
-const mobileUploadButton = document.querySelector("#mobile-upload-button");
-const closeUploadButton = document.querySelector("#close-upload");
+const tabs = document.querySelectorAll(".tab");
 const drawerBackdrop = document.querySelector("#drawer-backdrop");
 const mobileViewport = window.matchMedia("(max-width: 600px)");
 
-const MAX_UPLOAD_SIZE = 500 * 1024 * 1024;
+const MAX_UPLOAD_MB = 500;
+const MAX_UPLOAD_SIZE = MAX_UPLOAD_MB * 1024 * 1024;
 const STORAGE_LIMIT = 2 * 1024 * 1024 * 1024;
 let privateKey = "";
 let selectedFiles = [];
@@ -180,20 +176,14 @@ setProfilePicture(profilePictures.find(profilePicture => profilePicture.id === s
 
 function applyTheme(isDark) {
   document.body.classList.toggle("dark", isDark);
-  themeIcon.classList.toggle("fa-sun", !isDark);
-  themeIcon.classList.toggle("fa-moon", isDark);
-  drawerThemeIcon.classList.toggle("fa-sun", !isDark);
-  drawerThemeIcon.classList.toggle("fa-moon", isDark);
+  themeIcon.className = isDark ? "fa-regular fa-sun" : "fa-regular fa-moon";
   const label = isDark ? "switch to light mode" : "switch to dark mode";
   themeButton.setAttribute("aria-label", label);
   themeButton.setAttribute("title", label);
-  drawerThemeButton.setAttribute("aria-label", label);
-  drawerThemeButton.setAttribute("title", label);
-  drawerThemeButton.querySelector("span").textContent = isDark ? "switch to light mode" : "switch to dark mode";
 }
 
-const savedTheme = localStorage.getItem("parcelTheme");
-applyTheme(savedTheme ? savedTheme === "dark" : true);
+applyTheme(localStorage.getItem("parcelTheme") !== "light");
+
 function toggleTheme() {
   const isDark = !document.body.classList.contains("dark");
   applyTheme(isDark);
@@ -201,9 +191,14 @@ function toggleTheme() {
 }
 
 themeButton.addEventListener("click", toggleTheme);
-drawerThemeButton.addEventListener("click", toggleTheme);
+
+document.querySelector("#file-limit").textContent = `${MAX_UPLOAD_MB} mb`;
+if (navigator.platform.startsWith("Mac")) {
+  document.querySelector("#paste-modifier").textContent = "⌘";
+}
 
 function setAccountName(name) {
+  accountButton.classList.toggle("signed-out", !privateKey);
   accountName.textContent = name;
 }
 
@@ -253,12 +248,11 @@ function setPrivateKey(key, blurred = true) {
 }
 
 function finishAuthentication() {
-  authSheet.hidden = true;
+  authSheet.close();
   const resolve = authenticationResolve;
   authenticationResolve = null;
   authenticationPromise = null;
   resolve?.();
-  if (privateKey && isMobileViewport()) loadHistory();
 }
 
 function requestAuthentication() {
@@ -268,8 +262,9 @@ function requestAuthentication() {
     authenticationResolve = resolve;
     authStatus.textContent = "";
     privateKeyInput.value = "";
-    authSheet.hidden = false;
-    window.requestAnimationFrame(() => privateKeyInput.focus());
+    loginForm.hidden = false;
+    usernameForm.hidden = true;
+    authSheet.showModal();
   });
   return authenticationPromise;
 }
@@ -371,37 +366,6 @@ function updateDrawerBackdrop() {
   const drawerOpen = isMobileViewport() && (!accountPopover.hidden || !notificationPopover.hidden);
   drawerBackdrop.hidden = !drawerOpen;
   document.body.classList.toggle("drawer-open", drawerOpen);
-}
-
-function openUploadDrawer() {
-  if (!isMobileViewport()) {
-    document.querySelector('.tab[data-tab="upload"]')?.click();
-    return;
-  }
-
-  closeAccount();
-  closeNotifications();
-  uploadPanel.hidden = false;
-  uploadPanel.classList.add("mobile-drawer-open");
-}
-
-function closeUploadDrawer() {
-  uploadPanel.classList.remove("mobile-drawer-open");
-  if (isMobileViewport()) uploadPanel.hidden = true;
-}
-
-function syncResponsiveLayout() {
-  if (isMobileViewport()) {
-    historyPanel.hidden = false;
-    if (!uploadPanel.classList.contains("mobile-drawer-open")) uploadPanel.hidden = true;
-    updateDrawerBackdrop();
-    return;
-  }
-
-  closeUploadDrawer();
-  uploadPanel.hidden = document.querySelector('.tab[data-tab="upload"]')?.classList.contains("is-active") !== true;
-  historyPanel.hidden = document.querySelector('.tab[data-tab="history"]')?.classList.contains("is-active") !== true;
-  updateDrawerBackdrop();
 }
 
 function enableDrawerSwipe(handle, closeDrawer) {
@@ -838,15 +802,8 @@ function showFilePopup(fileId, fileName, duration = 10000) {
   return dismiss;
 }
 
-document.querySelectorAll("[data-drawer-handle]").forEach((handle) => {
-  const drawer = handle.parentElement;
-  const closeDrawer = drawer === accountPopover
-    ? closeAccount
-    : drawer === notificationPopover
-      ? closeNotifications
-      : closeUploadDrawer;
-  enableDrawerSwipe(handle, closeDrawer);
-});
+enableDrawerSwipe(accountPopover.querySelector("[data-drawer-handle]"), closeAccount);
+enableDrawerSwipe(notificationPopover.querySelector("[data-drawer-handle]"), closeNotifications);
 
 notificationButton.addEventListener("click", () => {
   if (notificationPopover.hidden) {
@@ -857,16 +814,11 @@ notificationButton.addEventListener("click", () => {
 });
 
 closeNotificationsButton.addEventListener("click", closeNotifications);
-mobileUploadButton.addEventListener("click", openUploadDrawer);
-closeUploadButton.addEventListener("click", closeUploadDrawer);
-uploadPanel.addEventListener("click", (event) => {
-  if (event.target === uploadPanel) closeUploadDrawer();
-});
 drawerBackdrop.addEventListener("click", () => {
   closeAccount();
   closeNotifications();
 });
-mobileViewport.addEventListener("change", syncResponsiveLayout);
+mobileViewport.addEventListener("change", updateDrawerBackdrop);
 
 accountButton.addEventListener("click", () => {
   if (!privateKey) {
@@ -891,6 +843,7 @@ changePfpButton.addEventListener("click", () => {
   openPfpPicker();
 });
 avatar.addEventListener("click", (event) => {
+  if (isMobileViewport()) return;
   event.stopPropagation();
   if (!privateKey) {
     requestAuthentication();
@@ -904,9 +857,20 @@ document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
   closeAccount();
   closeNotifications();
-  closeUploadDrawer();
   closePfpPicker();
 });
+
+document.querySelector("#close-auth").addEventListener("click", finishAuthentication);
+authSheet.addEventListener("cancel", (event) => {
+  if (authSheet.querySelector("button:disabled")) event.preventDefault();
+  else finishAuthentication();
+});
+
+function setAuthBusy(busy) {
+  for (const button of authSheet.querySelectorAll("button")) {
+    button.disabled = busy;
+  }
+}
 
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -914,6 +878,7 @@ loginForm.addEventListener("submit", async (event) => {
   if (!key) return;
 
   authStatus.textContent = "checking key";
+  setAuthBusy(true);
   try {
     const result = await readJson(await fetch(`/identity/me?privateKey=${encodeURIComponent(key)}`));
     setPrivateKey(key);
@@ -925,39 +890,39 @@ loginForm.addEventListener("submit", async (event) => {
     finishAuthentication();
   } catch (error) {
     authStatus.textContent = error.message;
-    showPopup(error.message, 4200, "fa-solid fa-triangle-exclamation");
+  } finally {
+    setAuthBusy(false);
   }
 });
 
 createAccountButton.addEventListener("click", () => {
-  // Show username popup instead of creating account directly
-  authSheet.hidden = true;
+  loginForm.hidden = true;
   usernameInput.value = "";
   usernameStatus.textContent = "";
-  usernameSheet.hidden = false;
-  window.requestAnimationFrame(() => usernameInput.focus());
+  usernameForm.hidden = false;
+  usernameInput.focus();
 });
 
 usernameCancel.addEventListener("click", () => {
-  usernameSheet.hidden = true;
-  authSheet.hidden = false;
+  usernameForm.hidden = true;
+  loginForm.hidden = false;
+  privateKeyInput.focus();
 });
 
 usernameForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   usernameStatus.textContent = "creating account...";
-  usernameForm.querySelector("button[type='submit']").disabled = true;
+  setAuthBusy(true);
   const username = usernameInput.value.trim();
   try {
     const result = await createAccount(username);
-    usernameSheet.hidden = true;
+    authSheet.close();
     await requestBackupConfirmation(result.privateKey);
     finishAuthentication();
   } catch (error) {
     usernameStatus.textContent = error.message;
-    showPopup(error.message, 4200, "fa-solid fa-triangle-exclamation");
   } finally {
-    usernameForm.querySelector("button[type='submit']").disabled = false;
+    setAuthBusy(false);
   }
 });
 
@@ -1074,6 +1039,8 @@ logoutButton.addEventListener("click", async () => {
   clearCookies();
   localStorage.removeItem("parcelPrivateKey");
   sessionStorage.removeItem("parcelPrivateKey");
+  showTab("upload");
+  renderHistory([]);
   setPrivateKey("");
   setAccountName("login");
   setProfilePictureById("default");
@@ -1191,9 +1158,6 @@ function removeSelectedFile(index) {
   fileInput.value = "";
   folderInput.value = "";
   renderSelectedFiles();
-  uploadStatus.textContent = selectedFiles.length
-    ? `${selectedFiles.length} file(s) ready${selectedFolder ? " · folder contents will upload separately" : ""}`
-    : "";
 }
 
 function renderSelectedFiles() {
@@ -1206,6 +1170,7 @@ function renderSelectedFiles() {
     name.append(createFileIcon(file.type, file.name));
     const label = document.createElement("span");
     label.textContent = file.name;
+    label.title = file.name;
     name.append(label);
     const size = document.createElement("span");
     size.textContent = formatBytes(file.size);
@@ -1218,7 +1183,17 @@ function renderSelectedFiles() {
     item.append(name, size, actions);
     fileList.append(item);
   });
-  uploadButton.disabled = selectedFiles.length === 0;
+
+  const count = selectedFiles.length;
+  uploadButton.hidden = count === 0;
+  uploadButton.disabled = false;
+  uploadButton.textContent = count === 1 ? "upload file" : `upload ${count} files`;
+  uploadStatus.textContent = "";
+  if (count > 1) {
+    uploadStatus.textContent = selectedFolder
+      ? "files in this folder will upload separately."
+      : "these files will upload as a single zip.";
+  }
 }
 
 function readDroppedDirectory(directory) {
@@ -1288,19 +1263,17 @@ async function getDroppedFiles(dataTransfer) {
 }
 
 function handleFiles(files, folderSelected = false) {
+  showTab("upload");
   const incomingFiles = Array.from(files);
   const oversizedFiles = incomingFiles.filter((file) => file.size > MAX_UPLOAD_SIZE);
   selectedFolder = folderSelected || incomingFiles.some((file) => Boolean(file.webkitRelativePath));
   selectedFiles = incomingFiles.filter((file) => file.size <= MAX_UPLOAD_SIZE);
   renderSelectedFiles();
-  uploadStatus.textContent = selectedFiles.length
-    ? `${selectedFiles.length} file(s) ready${selectedFolder ? " · folder contents will upload separately" : ""}`
-    : "";
 
   if (oversizedFiles.length) {
     const message = oversizedFiles.length === 1
-      ? `${oversizedFiles[0].name} is too large (100 mb max)`
-      : `${oversizedFiles.length} files are too large (100 mb max)`;
+      ? `${oversizedFiles[0].name} is too large (${MAX_UPLOAD_MB} mb max)`
+      : `${oversizedFiles.length} files are too large (${MAX_UPLOAD_MB} mb max)`;
     showPopup(message, 4500, "fa-solid fa-triangle-exclamation");
   }
 }
@@ -1342,7 +1315,6 @@ function hideDropOverlay() {
   dragDepth = 0;
   dropOverlay.hidden = true;
   dropOverlay.setAttribute("aria-hidden", "true");
-  dropArea.classList.remove("dragover");
 }
 
 document.addEventListener("dragenter", (event) => {
@@ -1352,7 +1324,6 @@ document.addEventListener("dragenter", (event) => {
   dragDepth += 1;
   dropOverlay.hidden = false;
   dropOverlay.setAttribute("aria-hidden", "false");
-  dropArea.classList.add("dragover");
 });
 
 document.addEventListener("dragover", (event) => {
@@ -1414,7 +1385,7 @@ async function zipFiles(files) {
   });
 
   if (blob.size > MAX_UPLOAD_SIZE) {
-    throw new Error("the zipped upload is too large (100 mb max)");
+    throw new Error(`the zipped upload is too large (${MAX_UPLOAD_MB} mb max)`);
   }
 
   const folderPath = files.find(file => file.webkitRelativePath)?.webkitRelativePath;
@@ -1487,7 +1458,6 @@ uploadButton.addEventListener("click", async () => {
   }
   await refreshStorageUsage();
   await loadHistory();
-  closeUploadDrawer();
 });
 
 function formatDate(value) {
@@ -1498,6 +1468,7 @@ function formatDate(value) {
 function renderHistory(uploads) {
   historyList.replaceChildren();
   historyEmpty.hidden = uploads.length > 0;
+  historyEmpty.textContent = "no uploads yet.";
 
   uploads.forEach((upload) => {
     const item = document.createElement("article");
@@ -1509,6 +1480,7 @@ function renderHistory(uploads) {
     const name = document.createElement("p");
     name.className = "history-name";
     name.textContent = upload.originalName || upload.fileId;
+    name.title = name.textContent;
     title.append(createFileIcon(upload.mimeType, upload.originalName), name);
     const meta = document.createElement("p");
     meta.className = "history-meta";
@@ -1571,7 +1543,7 @@ function renderHistory(uploads) {
 }
 
 async function loadHistory() {
-  if (!await ensureAuthentication()) return;
+  if (!privateKey) return;
 
   try {
     const result = await readJson(await fetch(`/files/history?privateKey=${encodeURIComponent(privateKey)}`));
@@ -1601,26 +1573,27 @@ async function deleteUpload(fileId, fileName) {
   }
 }
 
-document.querySelectorAll(".tab").forEach((tab) => {
+function showTab(name) {
+  for (const tab of tabs) {
+    tab.setAttribute("aria-pressed", tab.dataset.tab === name);
+  }
+  uploadPanel.hidden = name !== "upload";
+  historyPanel.hidden = name !== "history";
+}
+
+for (const tab of tabs) {
   tab.addEventListener("click", async () => {
-    document.querySelectorAll(".tab").forEach((item) => item.classList.remove("is-active"));
-    tab.classList.add("is-active");
-    document.querySelector("#upload-panel").hidden = tab.dataset.tab !== "upload";
-    document.querySelector("#history-panel").hidden = tab.dataset.tab !== "history";
-    if (tab.dataset.tab === "history") await loadHistory();
+    const name = tab.dataset.tab;
+    if (name === "history" && !await ensureAuthentication()) return;
+    showTab(name);
+    if (name === "history") await loadHistory();
   });
-});
+}
 
 document.querySelector("#refresh-history").addEventListener("click", loadHistory);
 
 loadNotifications();
-syncResponsiveLayout();
-
-loadAccount()
-  .then(() => {
-    if (privateKey && isMobileViewport()) return loadHistory();
-  })
-  .catch((error) => {
-    setAccountName("unavailable");
-    uploadStatus.textContent = error.message;
-  });
+loadAccount().catch((error) => {
+  setAccountName("login");
+  uploadStatus.textContent = error.message;
+});

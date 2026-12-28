@@ -4,22 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>parcel</title>
+    <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="mobile-overrides.css">
   </head>
-  <body>
+  <body class="dark">
     <header class="topbar">
       <a class="wordmark" href="/">parcel</a>
 
       <div class="topbar-actions">
         <button class="theme-button" id="theme-button" type="button" aria-label="switch to dark mode" title="switch to dark mode">
-          <i id="theme-icon" class="fa-solid fa-sun" aria-hidden="true"></i>
+          <i id="theme-icon" class="fa-regular fa-moon" aria-hidden="true"></i>
         </button>
 
         <div class="notification-wrap">
           <button class="notification-button" id="notification-button" type="button" aria-expanded="false" aria-controls="notification-popover" aria-label="open notifications" title="open notifications">
-            <i class="fa-solid fa-bell" aria-hidden="true"></i>
+            <i class="fa-regular fa-bell" aria-hidden="true"></i>
 
             <span class="notification-count" id="notification-count" hidden aria-label="0 unread notifications">0</span>
           </button>
@@ -38,9 +39,10 @@
         </div>
 
         <div class="account-wrap">
-          <button class="account-pill" id="account-button" type="button" aria-expanded="false">
+          <button class="account-pill signed-out" id="account-button" type="button" aria-expanded="false">
             <img id="avatar" alt="account avatar">
-            <span id="account-name">loading</span>
+            <span id="account-name">login</span>
+            <i class="fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i>
             <i class="account-chevron fa-solid fa-chevron-down" aria-hidden="true"></i>
           </button>
 
@@ -102,21 +104,17 @@
             <!-- Delete Account Confirmation Modal -->
             <div id="delete-modal" class="modal" style="display:none;">
               <div class="modal-content">
-                <span class="modal-title">Delete Account</span>
-                <p>Are you sure you want to delete your account and all associated data? This action cannot be undone.</p>
+                <span class="modal-title">delete account</span>
+                <p>are you sure you want to delete your account and all associated data? this action cannot be undone.</p>
                 <div class="modal-actions">
-                  <button id="cancel-delete-button" type="button">Cancel</button>
-                  <button id="confirm-delete-button" type="button" class="danger">Delete</button>
+                  <button id="cancel-delete-button" type="button">cancel</button>
+                  <button id="confirm-delete-button" type="button" class="danger">delete</button>
                 </div>
               </div>
             </div>
             <button class="logout-button" id="logout-button" type="button">
               <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
               logout
-            </button>
-            <button class="drawer-theme-button" id="drawer-theme-button" type="button" aria-label="switch to light mode" title="switch to light mode">
-              <i id="drawer-theme-icon" class="fa-solid fa-moon" aria-hidden="true"></i>
-              <span>switch theme</span>
             </button>
           </section>
         </div>
@@ -125,113 +123,87 @@
 
     <main class="page-shell">
       <nav class="tabs" aria-label="parcel sections">
-        <button class="tab is-active" data-tab="upload" type="button">upload</button>
-        <button class="tab" data-tab="history" type="button">files</button>
+        <button class="tab" data-tab="upload" aria-pressed="true" aria-controls="upload-panel" type="button">
+          <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+          upload
+        </button>
+        <button class="tab" data-tab="history" aria-pressed="false" aria-controls="history-panel" type="button">
+          <i class="fa-regular fa-folder" aria-hidden="true"></i>
+          my files
+        </button>
       </nav>
 
-      <section class="tab-panel" id="upload-panel">
-        <div class="upload-card">
-          <div class="drawer-handle" data-drawer-handle aria-hidden="true"></div>
-          <div class="upload-card-heading">
-            <h1>upload files</h1>
-            <button class="sheet-close upload-close" id="close-upload" type="button" aria-label="close upload drawer">
-              <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      <section class="upload-card" id="upload-panel">
+        <div class="drop-overlay" id="drop-overlay" hidden aria-hidden="true">
+          <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+          release to add files
+        </div>
+        <div class="drop-area" id="drop-area">
+          <h1>drop files here</h1>
+          <p class="paste-hint">or paste from your clipboard <kbd id="paste-modifier">ctrl</kbd> <kbd>v</kbd></p>
+          <div class="upload-actions">
+            <button class="button button-dark" id="upload-btn" type="button">
+              <i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i>
+              choose files
+            </button>
+            <button class="button button-light" id="folder-btn" type="button">
+              <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
+              choose folder
             </button>
           </div>
-          <div class="drop-overlay" id="drop-overlay" hidden aria-hidden="true">
-            <div class="drop-overlay-content">
-              <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
-              <strong>drop files to upload</strong>
-              <span>release to upload</span>
-            </div>
-          </div>
-          <div class="drop-area" id="drop-area">
-            <p>drop files here</p>
-            <span>or</span>
-            <span>paste files anywhere</span>
-            <div class="upload-actions">
-              <button class="button button-dark" id="upload-btn" type="button">
-                <i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i>
-                choose files
-              </button>
-              <button class="button button-light" id="folder-btn" type="button">
-                <i class="fa-solid fa-folder-open" aria-hidden="true"></i>
-                choose folder
-              </button>
-            </div>
-            <input type="file" id="file-input" multiple hidden>
-            <input type="file" id="folder-input" webkitdirectory directory hidden>
-          </div>
-          <div class="file-list" id="file-list" aria-live="polite"></div>
-          <button class="button button-dark upload-submit" id="upload-submit" type="button" disabled>upload</button>
-          <p class="status" id="upload-status" role="status"></p>
+          <p class="upload-limit">up to <span id="file-limit"></span> per file</p>
+          <input type="file" id="file-input" multiple hidden>
+          <input type="file" id="folder-input" webkitdirectory directory hidden>
         </div>
+        <div class="file-list" id="file-list" aria-live="polite"></div>
+        <button class="button button-dark upload-submit" id="upload-submit" type="button" hidden>upload</button>
+        <p class="status" id="upload-status" role="status"></p>
       </section>
 
-      <section class="tab-panel" id="history-panel" hidden>
-        <div class="history-card">
-          <div class="section-heading">
-            <h1>files</h1>
-            <button class="button button-light" id="refresh-history" type="button">
-              <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
-              refresh
-            </button>
-          </div>
-          <div class="history-list" id="history-list" aria-live="polite"></div>
-          <p class="empty-state" id="history-empty">no uploads yet.</p>
+      <section class="history-card" id="history-panel" hidden>
+        <div class="section-heading">
+          <h1>my files</h1>
+          <button class="button button-light" id="refresh-history" type="button">
+            <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+            refresh
+          </button>
         </div>
+        <div class="history-list" id="history-list" aria-live="polite"></div>
+        <p class="empty-state" id="history-empty">no uploads yet.</p>
       </section>
     </main>
 
     <footer class="site-footer" aria-label="site links">
       <a href="/privacy.txt">privacy policy</a>
       <a href="/tos.txt">terms of use</a>
-      <a href="https://parcel.openstatus.dev/">status</a>
-      <a href="https://github.com/SaaranshDx/Parcel.git">source</a>
+      <a href="https://parcel.openstatus.dev/"><i class="fa-solid fa-wave-square" aria-hidden="true"></i> status</a>
+      <a href="https://github.com/SaaranshDx/Parcel.git"><i class="fa-brands fa-github" aria-hidden="true"></i> source</a>
       <a href="/admin/index.html">admin</a>
     </footer>
 
-    <button class="mobile-upload-button" id="mobile-upload-button" type="button" aria-label="open upload drawer" title="upload files">
-      <i class="fa-solid fa-plus" aria-hidden="true"></i>
-    </button>
     <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
 
-    <section class="action-sheet auth-sheet" id="auth-sheet" hidden>
-      <div class="action-sheet-header">
-        <span>login</span>
-      </div>
-      <p>enter your private key to log in, or create a new account.</p>
+    <dialog class="action-sheet auth-sheet" id="auth-sheet" aria-label="parcel account">
+      <button class="sheet-close" id="close-auth" type="button" aria-label="close">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
       <form id="login-form">
+        <h2>login</h2>
         <label for="private-key-input">private key</label>
-        <div class="auth-input-row">
-          <input id="private-key-input" type="password" autocomplete="off" spellcheck="false" required>
-          <button class="icon-button" type="submit" aria-label="log in" title="log in">
-            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-          </button>
-        </div>
+        <input id="private-key-input" type="password" autocomplete="off" spellcheck="false" required autofocus>
+        <button class="button button-dark" type="submit">login</button>
+        <button class="link-button" id="create-account-button" type="button">no key? just create an account</button>
+        <p class="status" id="auth-status" role="status"></p>
       </form>
-      <button class="link-button" id="create-account-button" type="button">no key? just create an account</button>
-      <p class="status" id="auth-status" role="status"></p>
-    </section>
-
-    <!-- Username popup for account creation -->
-    <section class="action-sheet username-sheet" id="username-sheet" hidden>
-      <div class="action-sheet-header">
-        <span>create account</span>
-      </div>
-      <p>optionally pick a username, or leave blank for a random one.</p>
-      <form id="username-form">
-        <label for="username-input">username</label>
-        <div class="auth-input-row">
-          <input id="username-input" type="text" autocomplete="off" spellcheck="false" maxlength="32" placeholder="optional">
-          <button class="icon-button" type="submit" aria-label="create account" title="create account">
-            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-          </button>
-        </div>
+      <form id="username-form" hidden>
+        <h2>create account</h2>
+        <label for="username-input">username (optional)</label>
+        <input id="username-input" type="text" autocomplete="off" spellcheck="false" maxlength="32" placeholder="leave blank for a random name">
+        <button class="button button-dark" type="submit">create account</button>
+        <button class="link-button" id="username-cancel" type="button">cancel</button>
+        <p class="status" id="username-status" role="status"></p>
       </form>
-      <button class="link-button" id="username-cancel" type="button">cancel</button>
-      <p class="status" id="username-status" role="status"></p>
-    </section>
+    </dialog>
 
     <section class="action-sheet pfp-picker" id="pfp-picker" hidden>
       <button class="sheet-close" id="close-pfp-picker" type="button" aria-label="close profile picture picker">
@@ -285,7 +257,7 @@
     </section>
 
     <div class="popup-region" id="popup-region" aria-live="polite"></div>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <script src="index.js"></script>
   </body>
 </html>
